@@ -15,6 +15,7 @@
     "check:calendar": "node --experimental-strip-types --no-warnings scripts/check-calendar.mjs",
     "check:championship": "node --experimental-strip-types --no-warnings scripts/check-championship.mjs",
     "check:handicap": "node scripts/check-handicap.mjs && node scripts/check-handicap-night.mjs",
+    "check:membership": "node scripts/check-membership.mjs",
     "check:handicap-results": "node --experimental-strip-types --no-warnings scripts/check-handicap-results.mjs"
   },
   "dependencies": {
