@@ -342,9 +342,14 @@ const joinUsPage = z.object({
           name: z.string(),
           price: z.string(),
           detail: z.string(),
+          // The Stripe payment link for this option. Empty until the club
+          // switches to paying on the site: no button renders while it is.
+          payUrl: z.string().url().or(z.literal("")).default(""),
         })
       )
       .min(1),
+    // Wording on each option's pay button, once it has a payUrl.
+    payLabel: z.string(),
     renewal: draftable,
     howToPay: z.string(),
     connectMyClubCode: z.string(),

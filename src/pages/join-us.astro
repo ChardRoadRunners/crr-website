@@ -134,6 +134,14 @@ const { hero, firstVisit, whichNight, pubRuns, membership, couchTo5k, questions 
 							<h3 class="card-title text-primary">{option.name}</h3>
 							<p class="text-4xl font-bold text-primary">{option.price}</p>
 							<p class="text-base-content/80">{option.detail}</p>
+							{option.payUrl !== '' && (
+								<div class="card-actions mt-2">
+									<a class="btn btn-accent" href={option.payUrl}>
+										{membership.payLabel}
+										<span class="sr-only">: {option.name}, {option.price}</span>
+									</a>
+								</div>
+							)}
 						</div>
 					</li>
 				))

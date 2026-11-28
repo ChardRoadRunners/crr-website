@@ -1062,6 +1062,21 @@ collections:
                   - label: Detail
                     name: detail
                     widget: markdown
+                  - label: Payment link
+                    name: payUrl
+                    widget: string
+                    required: false
+                    hint: >-
+                      The Stripe payment link for this option, starting
+                      https://buy.stripe.com/. Leave empty and no pay button
+                      is shown.
+                    pattern:
+                      - "^https?://.+"
+                      - "Enter a full web address starting with https://"
+              - label: Pay button wording
+                name: payLabel
+                widget: string
+                hint: Shown on each option's button once it has a payment link.
               - label: Renewal
                 name: renewal
                 widget: markdown
