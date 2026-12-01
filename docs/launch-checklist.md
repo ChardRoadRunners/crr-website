@@ -214,22 +214,13 @@ move leaves these behind by default — the old account keeps everything until
 somebody deletes it — so finishing a move means looking for what stayed
 behind, not just checking that the new thing works.
 
-#### The domain is held back on purpose
+#### ~~The domain is held back on purpose~~
 
-`chardroadrunners.com` has no nameserver records at all and does not resolve
-(checked 20 September 2026), so nothing is served from it yet and the first two
-entries of `ALLOWED_DOMAINS` are waiting rather than wrong.
-
-**This is a decision, not an unfinished job.** The domain stays unpointed until
-the committee have given a green light and the maintainer is happy with the
-site. Anybody auditing this list should read an unresolving domain as the plan
-working, and should not "fix" it — pointing it early publishes the domain in
-public certificate transparency logs and starts the clock on being findable,
-which is the one thing `PRE_LAUNCH` exists to control.
-
-So this is the last piece of the Cloudflare move, and it is waiting on people
-rather than on work. See **DNS and the custom domain in Cloudflare** under
-Before the day.
+**Done — the domain was attached on 1 December 2026**, once the committee had
+given the green light. Until then it was deliberately unpointed, because
+attaching it publishes the domain in public certificate transparency logs and
+starts the clock on being findable. `PRE_LAUNCH` still controls the second of
+those until 11 December. See `docs/domain.md` for how it is wired.
 
 #### The preview-URL gap can now be decided
 
@@ -313,15 +304,11 @@ source.
   change to either sheet, and at the November handover: File > Share > Publish
   to web, in each sheet. See `docs/results.md`.
 
-- **DNS and the custom domain in Cloudflare.** `site` in `astro.config.mjs` is
-  already `https://chardroadrunners.com`, which is what makes canonical URLs,
-  share links, RSS and the sitemap correct — but nothing resolves until the
-  domain is attached. Attaching it also publishes the domain in public
-  certificate transparency logs, so do it when you are ready to be findable.
-  **Gated on two things, both of them judgement rather than work:** the
-  committee giving a green light, and the maintainer being happy with the
-  site. Until both, an unresolving domain is the intended state — see **The
-  domain is held back on purpose** under the Cloudflare move.
+- ~~**DNS and the custom domain in Cloudflare.**~~ **Done, 1 December 2026.**
+  `chardroadrunners.com` is a Custom Domain on the `crr-website` Worker, and
+  `www` redirects to it. The old `workers.dev` address still works and is
+  turned off after launch — see `docs/domain.md`, which also covers taking it
+  out of `ALLOWED_DOMAINS` afterwards.
 - **Photo uploads from a phone: proved to work, two failures unexplained.**
   On 11 October 2026 three reports went up from a phone, each with its photo
   committed alongside it. They work from a computer too, proved 26 September.
