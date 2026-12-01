@@ -41,6 +41,22 @@ until the old DS record expires, with nothing obviously wrong in Cloudflare.
 If the domain is registered with Cloudflare Registrar, Cloudflare manages the
 DS record itself. The rule still applies if it ever leaves.
 
+## HSTS: the site has promised browsers it is HTTPS only
+
+HSTS is on (since 1 December 2026; SSL/TLS → Edge Certificates). It tells
+every browser that visits to use HTTPS for this domain, and nothing else, for
+the length of its **max-age**, currently **1 month**. Include subdomains and
+preload are off; No-Sniff is on.
+
+- **Any future host must serve the site over HTTPS.** A browser that has
+  visited will refuse plain HTTP, and the visitor gets an error with no way
+  past it.
+- **To ever drop HTTPS, switch HSTS off first and wait out the max-age**
+  (a month, or whatever it has been raised to) before making the change.
+- **Raise the max-age after launch**, once the site has run happily on
+  HTTPS for a few weeks: 6 months, then a year. Don't tick preload without
+  reading what it commits to: it is very slow to undo.
+
 ## What stays on workers.dev, and why
 
 | Address | Keep? | Why |
