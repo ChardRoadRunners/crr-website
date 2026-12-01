@@ -23,6 +23,22 @@ How `chardroadrunners.com` reaches the website, what still lives on
   while tidying DNS**: the website would be fine and the club's email would
   stop, including `welfare@`.
 
+## DNSSEC: read this before moving the domain anywhere
+
+DNSSEC is on (since 30 November 2026). It means the registrar holds a **DS
+record**, a fingerprint of Cloudflare's signing key, so resolvers can check
+that the DNS answers for the domain really came from Cloudflare.
+
+**Before changing nameservers, moving the domain to another registrar, or
+moving the zone to another Cloudflare account, remove the DS record at the
+registrar first**, and turn DNSSEC off in Cloudflare (DNS → Settings). Then
+wait at least a day before making the move. Skip this and resolvers reject
+every answer for the domain: the website **and the club's email** stop working
+until the old DS record expires, with nothing obviously wrong in Cloudflare.
+
+If the domain is registered with Cloudflare Registrar, Cloudflare manages the
+DS record itself. The rule still applies if it ever leaves.
+
 ## What stays on workers.dev, and why
 
 | Address | Keep? | Why |
