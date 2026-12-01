@@ -7,7 +7,9 @@ How `chardroadrunners.com` reaches the website, what still lives on
 ## How it is wired
 
 - **`chardroadrunners.com`** is a **Custom Domain** on the `crr-website`
-  Worker (Workers & Pages → `crr-website` → Settings → Domains & Routes).
+  Worker (Workers & Pages → `crr-website` → **Domains** tab, listed under
+  Custom Domains and Routes with the type Production). Production only, not
+  Preview: the domain only ever shows what `main` builds.
   Cloudflare made the DNS record and the certificate itself; neither is
   edited by hand. A Custom Domain record shows in DNS → Records with type
   `Worker` and cannot be changed there, only from the Worker.
@@ -52,8 +54,10 @@ DS record itself. The rule still applies if it ever leaves.
 Once the site has been live on the domain for a few weeks and nobody is still
 using the `workers.dev` link:
 
-1. Workers & Pages → `crr-website` → Settings → Domains & Routes →
-   `workers.dev` → **Disable**. Leave "Preview URLs" as they are.
+1. Workers & Pages → `crr-website` → **Domains** tab → under Worker URL,
+   switch off the **Production** `crr-website.chardrunners.workers.dev` row.
+   Leave the **Preview** row on: it gives each pull request its own test
+   address.
 2. Workers & Pages → `crr-cms-auth` → Settings → Variables and Secrets →
    edit `ALLOWED_DOMAINS` and remove `crr-website.chardrunners.workers.dev`,
    leaving `chardroadrunners.com, *.chardroadrunners.com`.
@@ -69,7 +73,7 @@ for everybody.
 ## If something goes wrong
 
 - **The site does not load on the domain**: check the Custom Domain shows
-  *Active* under the Worker's Domains & Routes, and that the zone shows
+  listed on the Worker's Domains tab, and that the zone shows
   *Active* on the Cloudflare account's home page. A new certificate can take
   a few minutes.
 - **The site loads but the committee cannot sign in to edit**: almost always
