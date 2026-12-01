@@ -313,16 +313,13 @@ Cloudflare's builder cannot run Sharp. That was tested on 12 September 2026 and
 is false — see the comment in `astro.config.mjs`. The GitHub Actions plan that
 depended on it has been dropped.
 
-**`site` is `chardroadrunners.com`, which does not resolve yet.** DNS is not
-pointed there, so canonical URLs, RSS items and share links name a domain that is
-not live. Correct for a pre-launch site; resolves on launch day.
-
-This is **held deliberately**, not outstanding. The domain stays unpointed
-until the committee have given a green light and the maintainer is happy with
-the site — so an unresolving domain is the current state working as intended,
-not a job somebody has forgotten. Pointing it also publishes the domain in
-public certificate transparency logs, which is its own reason not to do it
-early.
+**The site answers on two addresses until after launch.** Since 1 December
+2026 it is served at `chardroadrunners.com`, and the old
+`crr-website.chardrunners.workers.dev` address still works too. Every page
+names the real domain as its canonical address, so the second copy costs
+nothing, and it is switched off once nobody uses it.
+[docs/domain.md](docs/domain.md) has how the domain is wired and how to turn
+the old address off.
 
 **Empty sections and `TODO` markers in content.** Where a club fact has not
 been decided yet, the content file leaves a clear gap rather than inventing
@@ -386,6 +383,7 @@ purple taking turns through `Band.astro`, never two of the same touching.
 | [docs/handicap.md](docs/handicap.md) | The handicap rules, the sheet and the timing page |
 | [docs/race-diary.md](docs/race-diary.md) | How the race diary works, and why it is deliberately vague about dates |
 | [docs/pub-runs.md](docs/pub-runs.md) | The pub runs page |
+| [docs/domain.md](docs/domain.md) | How `chardroadrunners.com` reaches the site, and what stays on `workers.dev` |
 | [docs/old-site-urls.md](docs/old-site-urls.md) | The old Webador addresses and where each one redirects |
 | [crr-sitemap.md](crr-sitemap.md) | Page structure and the content plan |
 | [workers/diary-rebuild/README.md](workers/diary-rebuild/README.md) | The nightly rebuild, how to set it up again, and the four ways it can look set up when it is not |
