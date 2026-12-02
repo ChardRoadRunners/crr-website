@@ -124,6 +124,11 @@ and `--color-chalk`:
 - **sky blue** — `#96C8FA` — the logo's wordmark colour.
 - **chalk** — `#F2EFE9` — the logo's mark colour, an off-white.
 
+**Gold** — `#FCB700`, `--color-gold` — marks a championship race and does
+nothing else (`badge-gold`, purple text, 8.66:1). It is not from the kit or the
+logo: it is daisyUI's amber, chosen on 2 December 2026. Same rule as the sky
+blue: a fill, never text on a light background.
+
 The sky blue is now also the **accent — the call-to-action colour**, set as
 `--color-accent` with `--color-accent-content` the dark purple. Measured, that
 pairing is 8.67:1, the strongest in the palette and ahead of the pale blue
