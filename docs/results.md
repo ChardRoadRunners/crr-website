@@ -44,6 +44,10 @@ tab explains them to the committee. This file covers 5 to 7.
 | Scored | formulas | ignores |
 | Settings | committee | ignores |
 
+The sheet's **Championship** menu (it builds and refreshes the results form)
+is an Apps Script. A copy is kept in `sheets/championship/`, with the rule for
+keeping it and the sheet the same.
+
 ---
 
 ## Publishing the Standings tab
