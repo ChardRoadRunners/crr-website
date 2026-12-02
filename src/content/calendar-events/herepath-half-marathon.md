@@ -6,6 +6,7 @@ weekday: "Sunday"
 distances: [{ value: 13.7, unit: "mi" }]
 dateConfirmed: true
 date: 2026-11-01
+championshipYear: 2027
 lastSeen: 2017-10-29   # the date we have evidence for, from a club race report
 # entryUrl: add when entries open
 ---
