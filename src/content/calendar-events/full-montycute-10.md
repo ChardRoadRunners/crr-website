@@ -6,6 +6,7 @@ weekday: "Sunday"
 distances: [{ value: 10, unit: "mi" }]
 dateConfirmed: true
 date: 2026-12-06
+championshipYear: 2027
 lastSeen: 2017-12-03   # the date we have evidence for, from a club race report
 entryUrl: "https://dashboard.race-nation.co.uk/register/crewkerne-running-club"
 ---
