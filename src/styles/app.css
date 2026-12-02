@@ -102,6 +102,17 @@
 
 	/* The logo's off-white, for the mark on a purple ground. */
 	--color-chalk: #f2efe9;
+
+	/*
+	  Gold, for championship races and nothing else. Not a kit or logo colour:
+	  it is the theme's own warning yellow (daisyUI's amber), picked on 2
+	  December 2026 so a championship race stands out in a list at a glance.
+
+	  Same rule as the sky blue, for the same reason: a fill, never ink on a
+	  light ground. The purple on it is 8.66:1; the gold itself on white is
+	  1.76:1, so it carries no meaning on its own: the badge's words do.
+	*/
+	--color-gold: #fcb700;
 }
 
 /*
@@ -135,6 +146,16 @@
 	background-color: var(--color-primary);
 	border-color: var(--color-primary);
 	color: var(--color-chalk);
+}
+
+/*
+  A championship race. Gold fill, purple text, 8.66:1. Works on white, pale
+  purple and the purple alike, so it is the same badge everywhere.
+*/
+@utility badge-gold {
+	background-color: var(--color-gold);
+	border-color: var(--color-gold);
+	color: var(--color-primary);
 }
 
 /* On the purple. Chalk fill, purple text. */
