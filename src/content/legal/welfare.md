@@ -13,9 +13,14 @@ welfareOfficer:
 # Committee notes, not published. They live here rather than in the body
 # because an HTML comment in Markdown reaches the page source.
 #
-# "If it's urgent" - add the Somerset safeguarding number, and decide whether
-#   England Athletics' welfare line belongs here too. Verify any number
-#   before it goes up.
+# "If it's urgent" - the two numbers are the ones Lizzie (welfare officer)
+#   chose on the committee questionnaire, November 2026. Both checked on
+#   3 December 2026: the England Athletics line and inbox at
+#   englandathletics.org/welfare, the NSPCC number and hours at
+#   nspcc.org.uk/about-us/our-services/nspcc-helpline. The EA line takes
+#   messages and calls back, so it is not for emergencies. Recheck both,
+#   and the NSPCC hours, when this page is reviewed.
+#   A Somerset safeguarding number could still be added; not yet decided.
 # "Members aged 16 to 18" - the constitution says this guidance is still to
 #   be provided. Check whether it exists yet; if it does, it belongs here.
 ---
@@ -39,6 +44,15 @@ handled through the club's disciplinary process, which is set out in full in the
 ## If it's urgent
 
 If someone is in immediate danger, contact the emergency services on 999.
+
+If you can't reach the club, or would rather talk to someone outside it:
+
+- **England Athletics Welfare Team** — [07464 522426](tel:+447464522426) or
+  [welfare@englandathletics.org](mailto:welfare@englandathletics.org), for
+  concerns about a club, an athlete or someone's wellbeing. It takes messages
+  and calls back, so it is not for emergencies.
+- **NSPCC Helpline** — [0808 800 5000](tel:+448088005000), for concerns about a
+  child or young person. Free to call, 10am to 4pm, Monday to Friday.
 
 For concerns about a child where there is no immediate danger, Somerset
 Council's children's social care team can be contacted directly, and you do not
