@@ -21,6 +21,9 @@ left as gaps on purpose rather than filled with guesses.
 
 **Set `PRE_LAUNCH` to `false` in `src/consts.ts`, commit, push.**
 
+**Done at the launch, 11 December 2026.** The checks below still apply after
+the deploy: `robots.txt`, the homepage without `noindex`, and Search Console.
+
 That one line is the difference between a site nobody can find and a site
 people can. While it is `true`:
 
@@ -381,9 +384,12 @@ source.
 
 ### Words nobody has written yet
 
-- **The privacy page** — two sections still empty (Your rights, Who to
-  contact), awaiting committee wording. Photographs was written on 2 November
-  2026.
+- ~~**The privacy page** — two sections still empty.~~ **Written**: every
+  section is filled, completed 26 November 2026 from England Athletics'
+  template. Two things still open, listed at the top of
+  `src/content/legal/privacy.md`: the health information sentence waits on the
+  new membership form, and so does the photo opt-out the Photographs section
+  depends on.
 - **The committee list** (`src/content/pages/contact.md`) is complete: every
   committee member agreed to be listed on 29 October 2026. Roles are from the
   "CRR Roles, Contacts and Email Forwarders" sheet. When a role changes hands,
