@@ -13,7 +13,7 @@
  * The build prints a reminder while this is true. Set it to false on launch
  * day, in its own commit, and check that /robots.txt has changed.
  */
-export const PRE_LAUNCH = true;
+export const PRE_LAUNCH = false;
 
 // The menus used to live here, as NAV_LINKS, FOOTER_PAGE_LINKS, SOCIAL_LINKS
 // and ENGLAND_ATHLETICS_URL. They are now content, in
