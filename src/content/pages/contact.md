@@ -68,7 +68,7 @@ committee:
       name: Lizzie Cox and Claire Hall
       email: social@chardroadrunners.com
     - role: Couch to 5k lead
-      name: Kate Dobson
+      name: Lizzie Cox
       email: couchto5k@chardroadrunners.com
     - role: PR and media
       name: Phil Goodridge-Reynolds
