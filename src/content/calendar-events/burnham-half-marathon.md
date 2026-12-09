@@ -17,4 +17,4 @@ Fast, flat country road, this 13.1-mile road race is ideal for all abilities. Th
 
 The flat nature of the course makes this a genuine opportunity to chase a personal best.
 
-With official pacers to help you hit your target time, a supportive atmosphere throughout, and a smooth, well-organised experience from start to finish
+With official pacers to help you hit your target time, a supportive atmosphere throughout, and a smooth, well-organised experience from start to finish.
