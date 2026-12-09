@@ -9,7 +9,7 @@ races:
 dateApproximate: false
 category: Race Report
 clubRace: false
-heroImage: ./images/full-monty-group.jfifwebp
+heroImage: ./images/full-monty-group-1.jfifwebp
 heroImageAlt: Full team photo before the hills battered us all
 heroImageCrop: upper
 images:
