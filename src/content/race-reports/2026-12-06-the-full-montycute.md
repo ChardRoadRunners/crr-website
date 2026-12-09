@@ -9,11 +9,11 @@ races:
 dateApproximate: false
 category: Race Report
 clubRace: false
-heroImage: ./images/full-monty-group-1.jfifwebp
+heroImage: ./images/full-monty-group.webp
 heroImageAlt: Full team photo before the hills battered us all
 heroImageCrop: upper
 images:
-  - src: ./images/team-win.webp
+  - src: ./images/team-win-1.webp
     alt: Team Prize winners
 excerpt: Great turn out from Chard Road Runners for the 2026 Full Monty, always a favourite in our race calendars. 10 Miles, 10 hills, 3 prize winners plus the team prize, and a lot of christmas Puds.
 draft: false
