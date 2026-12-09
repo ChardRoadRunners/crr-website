@@ -2045,6 +2045,13 @@ collections:
       purpose. Only set Status to Confirmed when you have checked this year's
       date with the organiser.
     folder: src/content/calendar-events
+    # Name a new race's file after the race: "Stoke Stampede" is saved as
+    # stoke-stampede.md. Without this, Sveltia names the file with a random
+    # code such as 502bb1b10fb7.md, because this collection has no `title`
+    # field to take a name from. Four races added in December 2026 got
+    # random names that way and were renamed by hand. Renaming a diary file
+    # breaks nothing: no page address is built from it.
+    slug: "{{name}}"
     # Committee members should be able to add races they have run.
     create: true
     # Off to match the other collections, given the deletion cascade recorded
