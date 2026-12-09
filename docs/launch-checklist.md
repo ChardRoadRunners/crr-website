@@ -323,6 +323,12 @@ source.
   something about that phone, browser, account or photo. The test is Kate
   trying again from her own phone, worth doing before launch.
 
+  **Kate tried again on 9 December 2026 and it worked**: the Full MontyCute
+  report went up with both photos committed. One clue from that post: a
+  `.jfif` photo (the extension Windows sometimes gives a JPEG) was saved as
+  `full-monty-group.jfifwebp`, and she re-uploaded it to get a working file.
+  Worth checking a `.jfif` upload if a photo goes missing again.
+
   See **Photo uploads from a phone** in `docs/handover.md`.
 
   **A third failure on 4 November 2026, from a PC:** three new photos in one
@@ -368,10 +374,12 @@ source.
   needs somebody to forward to, and who owns each address is settled at the
   November handover below. So this test cannot be run until the forwarders
   exist — and running it is how you prove they do.
-- **Verify CMS sign-in on the final domain, after the switch, in a fresh
-  browser, by somebody who is not the maintainer.** A maintainer with a live
-  session cannot detect this class of failure, and `ALLOWED_DOMAINS` above is
-  the thing most likely to cause it.
+- ~~**Verify CMS sign-in on the final domain, after the switch, in a fresh
+  browser, by somebody who is not the maintainer.**~~ **Done, 9 December
+  2026** — several committee members signed in to `/admin` on
+  `chardroadrunners.com`. A maintainer with a live session cannot detect this
+  class of failure, and `ALLOWED_DOMAINS` above is the thing most likely to
+  cause it, so repeat the test after any change to that list.
 - **Domain: transfer unlock on 20 September 2026.**
 - **Domain: confirm auto-renew is on and the card on file will not expire.**
   Losing the domain takes the website and every published email address with
