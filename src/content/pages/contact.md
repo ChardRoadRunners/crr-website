@@ -35,14 +35,12 @@ whereWeAre:
   credit: © OpenStreetMap contributors
 committee:
   heading: The committee
-  intro: Each address belongs to the role rather than the person, so it still reaches the right inbox when a role changes hands at the AGM.
+  intro: Each address belongs to the role rather than the person, so it still reaches the right inbox when a role changes hands at the AGM. For anyone listed without an address, email [hello@chardroadrunners.com](mailto:hello@chardroadrunners.com) and it will be passed on.
   roles:
     - role: Chair
       name: Claire Gibbs
-      email: chair@chardroadrunners.com
     - role: Secretary
       name: Mylena Wheaton
-      email: secretary@chardroadrunners.com
     - role: Membership secretary
       name: Helen Hickley
       email: membership@chardroadrunners.com
@@ -51,13 +49,11 @@ committee:
       email: welfare@chardroadrunners.com
     - role: Club captain
       name: Wayne Loveridge
-      email: captain@chardroadrunners.com
     - role: Championship organiser
       name: Mike Egan
       email: championship@chardroadrunners.com
     - role: Handicap timekeeper
       name: Simon Hall
-      email: handicap@chardroadrunners.com
     - role: Race director, Chard Flyer
       name: Phil Goodridge-Reynolds
       email: chardflyer@chardroadrunners.com
@@ -72,7 +68,6 @@ committee:
       email: couchto5k@chardroadrunners.com
     - role: PR and media
       name: Phil Goodridge-Reynolds
-      email: media@chardroadrunners.com
     - role: Welfare committee member
       name: Nicky Smith
     - role: Committee members
