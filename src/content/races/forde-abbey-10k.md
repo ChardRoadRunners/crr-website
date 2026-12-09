@@ -1,23 +1,20 @@
 ---
-title: "Forde Abbey 10k and free Junior 1500m"
-slug: "forde-abbey-10k"
-distance: { value: 10, unit: "km" }
-# 2026 ran on 15 July after a red weather warning forced a postponement
-# from the usual June date. Confirm the 2027 date when it's set.
-# The 10k's start time. The junior race starts at 18:15, given in the junior
-# race note and the page text, because startTime holds a single time.
-startTime: "19:00:00"
-venue: "Forde Abbey"
+title: Forde Abbey 10k and free Junior 1500m
+slug: forde-abbey-10k
+distance:
+  value: 10
+  unit: km
+nextDate: 2027-06-23
+startTime: 19:00:00
+venue: Forde Abbey
 entriesOpen: false
-series: ""
-seriesNote: ""
 juniorRace: true
-juniorRaceNote: "Free to enter, with bespoke medals. Starts at 18:15. 100 finishers in 2026."
-raceDirector: "Simon Hall"
-contactEmail: "fordeabbey@chardroadrunners.com"
-timing: "Timing Monkey"
-heroImage: "./images/2026-07-15-forde-abbey-01-abbey-and-flyer.jpg"
-heroImageAlt: "Forde Abbey with the race flag flying"
+juniorRaceNote: Free to enter, with bespoke medals. Starts at 18:15. 100 finishers in 2026.
+raceDirector: Simon Hall
+contactEmail: fordeabbey@chardroadrunners.com
+timing: Timing Monkey
+heroImage: ./images/2026-07-15-forde-abbey-01-abbey-and-flyer.jpg
+heroImageAlt: Forde Abbey with the race flag flying
 order: 2
 ---
 
