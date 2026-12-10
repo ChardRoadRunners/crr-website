@@ -13,7 +13,7 @@ export default defineConfig({
 	// domain on the Worker in Cloudflare (attached 1 December 2026; see
 	// docs/domain.md).
 	//
-	// PRE_LAUNCH in src/consts.ts went false at launch, 11 December 2026. While
+	// PRE_LAUNCH in src/consts.ts went false on 10 December 2026, the day before the launch party. While
 	// it is true, every page carries a noindex tag and robots.txt disallows
 	// everything.
 	site: 'https://chardroadrunners.com',

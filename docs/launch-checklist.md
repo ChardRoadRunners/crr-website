@@ -21,7 +21,7 @@ left as gaps on purpose rather than filled with guesses.
 
 **Set `PRE_LAUNCH` to `false` in `src/consts.ts`, commit, push.**
 
-**Done at the launch, 11 December 2026.** The checks below still apply after
+**Done on 10 December 2026**, the day before the launch party. The checks below still apply after
 the deploy: `robots.txt`, the homepage without `noindex`, and Search Console.
 
 That one line is the difference between a site nobody can find and a site

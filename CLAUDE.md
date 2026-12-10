@@ -36,7 +36,7 @@ See `crr-sitemap.md` for the page structure and content plan. Read it before pro
 - **Deployment: live.** Cloudflare Workers, connected to the GitHub repo
   (`ChardRoadRunners/crr-website`). Push to `main` and it builds and deploys itself.
   No manual `wrangler deploy` needed.
-- **Launched 11 December 2026.** `PRE_LAUNCH` in `src/consts.ts` is `false`.
+- **Launched 10 December 2026.** `PRE_LAUNCH` in `src/consts.ts` is `false`.
   While it was `true` it put a `noindex` tag on every page and made
   `/robots.txt` disallow everything, so the site could be built, deployed and
   shown to the committee without turning up in a search for the club. It was
