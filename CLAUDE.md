@@ -36,17 +36,16 @@ See `crr-sitemap.md` for the page structure and content plan. Read it before pro
 - **Deployment: live.** Cloudflare Workers, connected to the GitHub repo
   (`ChardRoadRunners/crr-website`). Push to `main` and it builds and deploys itself.
   No manual `wrangler deploy` needed.
-- **Not announced yet.** `PRE_LAUNCH` in `src/consts.ts` puts a `noindex` tag on
-  every page and makes `/robots.txt` disallow everything, so the site can be
-  built, deployed and shown to the committee without turning up in a search for
-  the club. It is not security — anyone with the address can read it, and this
-  repository is public. Setting it to `false` is the launch switch, and the
-  build prints a reminder until somebody does — and there is no
-  `public/robots.txt` to edit as well, because it is generated from that same
-  flag on purpose. `site` in `astro.config.mjs` is already the real domain:
-  that string publishes nothing on its own, it only makes canonical URLs,
-  share links, RSS and the sitemap correct.
-  **`docs/launch-checklist.md` is the list of everything else still to do.**
+- **Launched 10 December 2026.** `PRE_LAUNCH` in `src/consts.ts` is `false`.
+  While it was `true` it put a `noindex` tag on every page and made
+  `/robots.txt` disallow everything, so the site could be built, deployed and
+  shown to the committee without turning up in a search for the club. It was
+  never security — the repository is public. Leave it `false`: setting it back
+  takes the club out of search results, with nothing looking broken. There is
+  no `public/robots.txt` to edit, because it is generated from that same flag
+  on purpose. `site` in `astro.config.mjs` is the real domain, which makes
+  canonical URLs, share links, RSS and the sitemap correct.
+  **`docs/launch-checklist.md` holds the jobs still open after launch.**
 - **A second, separate Worker** — `diary-rebuild` in `workers/diary-rebuild/` —
   pings a deploy hook nightly so the race diary rolls forward and the club
   Google calendars stay current on their own. It

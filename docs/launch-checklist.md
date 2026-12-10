@@ -21,6 +21,9 @@ left as gaps on purpose rather than filled with guesses.
 
 **Set `PRE_LAUNCH` to `false` in `src/consts.ts`, commit, push.**
 
+**Done on 10 December 2026**, the day before the launch party. The checks below still apply after
+the deploy: `robots.txt`, the homepage without `noindex`, and Search Console.
+
 That one line is the difference between a site nobody can find and a site
 people can. While it is `true`:
 
@@ -320,6 +323,12 @@ source.
   something about that phone, browser, account or photo. The test is Kate
   trying again from her own phone, worth doing before launch.
 
+  **Kate tried again on 9 December 2026 and it worked**: the Full MontyCute
+  report went up with both photos committed. One clue from that post: a
+  `.jfif` photo (the extension Windows sometimes gives a JPEG) was saved as
+  `full-monty-group.jfifwebp`, and she re-uploaded it to get a working file.
+  Worth checking a `.jfif` upload if a photo goes missing again.
+
   See **Photo uploads from a phone** in `docs/handover.md`.
 
   **A third failure on 4 November 2026, from a PC:** three new photos in one
@@ -365,10 +374,12 @@ source.
   needs somebody to forward to, and who owns each address is settled at the
   November handover below. So this test cannot be run until the forwarders
   exist — and running it is how you prove they do.
-- **Verify CMS sign-in on the final domain, after the switch, in a fresh
-  browser, by somebody who is not the maintainer.** A maintainer with a live
-  session cannot detect this class of failure, and `ALLOWED_DOMAINS` above is
-  the thing most likely to cause it.
+- ~~**Verify CMS sign-in on the final domain, after the switch, in a fresh
+  browser, by somebody who is not the maintainer.**~~ **Done, 9 December
+  2026** — several committee members signed in to `/admin` on
+  `chardroadrunners.com`. A maintainer with a live session cannot detect this
+  class of failure, and `ALLOWED_DOMAINS` above is the thing most likely to
+  cause it, so repeat the test after any change to that list.
 - **Domain: transfer unlock on 20 September 2026.**
 - **Domain: confirm auto-renew is on and the card on file will not expire.**
   Losing the domain takes the website and every published email address with
@@ -381,9 +392,12 @@ source.
 
 ### Words nobody has written yet
 
-- **The privacy page** — two sections still empty (Your rights, Who to
-  contact), awaiting committee wording. Photographs was written on 2 November
-  2026.
+- ~~**The privacy page** — two sections still empty.~~ **Written**: every
+  section is filled, completed 26 November 2026 from England Athletics'
+  template. Two things still open, listed at the top of
+  `src/content/legal/privacy.md`: the health information sentence waits on the
+  new membership form, and so does the photo opt-out the Photographs section
+  depends on.
 - **The committee list** (`src/content/pages/contact.md`) is complete: every
   committee member agreed to be listed on 29 October 2026. Roles are from the
   "CRR Roles, Contacts and Email Forwarders" sheet. When a role changes hands,

@@ -9,11 +9,13 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
 	// The real domain, used to build every canonical URL, share link, RSS item
 	// and sitemap entry. Setting it publishes nothing on its own — it is a string
-	// baked into the built HTML. What makes the site reachable is DNS and the
-	// custom domain in Cloudflare, which are separate and still to be done.
+	// baked into the built HTML. What makes the site reachable is the custom
+	// domain on the Worker in Cloudflare (attached 1 December 2026; see
+	// docs/domain.md).
 	//
-	// While PRE_LAUNCH in src/consts.ts is true, every page also carries a
-	// noindex tag and robots.txt disallows everything.
+	// PRE_LAUNCH in src/consts.ts went false on 10 December 2026, the day before the launch party. While
+	// it is true, every page carries a noindex tag and robots.txt disallows
+	// everything.
 	site: 'https://chardroadrunners.com',
 	integrations: [mdx(), sitemap()],
 	// No image service is set, which means Astro's default: Sharp, transforming
