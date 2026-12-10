@@ -13,7 +13,7 @@ date: 2027-01-24
 dateConfirmed: true
 lastSeen: 2018-01-13
 clubRace: false
-entryUrl: https://bigcowsports.com/moors-valley-wildwood-trail-series/?googsrc=ai-uk
+entryUrl: https://bigcowsports.com/moors-valley-wildwood-trail-series/
 ---
 
 Formally known a Dark Moors 10, Set within the breathtaking Moors Valley Country Park in Dorset, this event offers an incredible opportunity to immerse yourself in nature while taking on a challenging and
