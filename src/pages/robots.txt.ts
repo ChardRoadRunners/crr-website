@@ -16,9 +16,13 @@ export const GET: APIRoute = ({ site }) => {
 		);
 	}
 
+	// Plain ASCII only. The built file is served by Cloudflare as text/plain
+	// with no character set, so browsers guess Windows-1252 and an em dash
+	// shows as "â€”". Crawlers ignore comments either way; this is for people
+	// reading the file.
 	const body = PRE_LAUNCH
 		? [
-				'# Not announced yet — see PRE_LAUNCH in src/consts.ts.',
+				'# Not announced yet. See PRE_LAUNCH in src/consts.ts.',
 				'#',
 				'# This is a request, not a lock. It keeps the site out of search',
 				'# results; it does not stop anyone who has the address. Nothing here',
@@ -30,8 +34,8 @@ export const GET: APIRoute = ({ site }) => {
 				'User-agent: *',
 				'Disallow: /admin/',
 				'',
-				'# /admin/ is the CMS editing screen. It is not secret — anything there',
-				'# is protected by GitHub sign-in, not by hiding it — but there is no',
+				'# /admin/ is the CMS editing screen. It is not secret: anything there',
+				'# is protected by GitHub sign-in, not by hiding it. But there is no',
 				'# reason for it to appear in search results.',
 				'',
 				`Sitemap: ${new URL('sitemap-index.xml', site).href}`,
