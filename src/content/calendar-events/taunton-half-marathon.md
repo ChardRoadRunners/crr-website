@@ -16,4 +16,4 @@ resultsUrl: https://chiptimingresults.co.uk/results.aspx?CId=61&RId=7036&EId=2
 
 Entries full, waiting list for 2027. 
 
-Reintroduced in 2026 a single-lap, undulating road race through Taunton and the surrounding Somerset countryside, starting and finishing in Taunton town centre with the historic Market House in view. Runs alongside a kid's 1k fun run.
+Reintroduced in 2026 a single-lap, undulating road race through Taunton and the surrounding Somerset countryside, starting and finishing in Taunton town centre with the historic Market House in view. Runs alongside a kids' 1k fun run.
