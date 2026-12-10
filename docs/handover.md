@@ -208,6 +208,23 @@ It matters because a running club's photos arrive on phones. "Upload from a
 computer" is a workable instruction for one webmaster and a poor one for a
 committee.
 
+### `.jfif` photos: one cause found, 9 December 2026
+
+Kate's retry on 9 December worked, and she found what had gone wrong
+before. Saving a photo from WhatsApp on a computer with right-click and
+**Save image** stored it as a `.jfif` file, the extension Windows sometimes
+gives a JPEG. The CMS converted it under the name
+`full-monty-group.jfifwebp`, and she had to upload it again. Saving the same
+photo with WhatsApp's **Download** gives a normal `.jpg`, which uploads
+cleanly.
+
+This explains the `.jfif` upload. It does not prove it explains the earlier
+failures, which nobody checked the file type for. The editors' guide, "CRR
+Website: How to post and edit" in the website's Drive folder, now tells
+editors to use Download, and to download again any photo that ends in
+`.jfif`. Checking the file type is the first question to ask if a photo goes
+missing again.
+
 ### How to tell whether an upload worked
 
 Look at the commit, not the editor. A save that carried a photo shows **two**
