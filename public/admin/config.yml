@@ -1548,6 +1548,20 @@ collections:
                 name: stillToCome
                 widget: string
                 hint: "{races} is the list of races nobody has a result for yet. Hidden when there are none."
+              - label: Races called off
+                name: cancelled
+                widget: list
+                required: false
+                field: { label: Race, name: race, widget: string }
+                hint: >-
+                  A championship race that did not run. Type its name exactly as
+                  it is on the sheet's Races tab. It stays in the table, shows the
+                  mark below for everyone, and counts as run. Empty this list at
+                  the start of a new season.
+              - label: Mark for a race called off
+                name: cancelledMark
+                widget: string
+                hint: "Shown in every runner's cell for a race that was called off, e.g. n/a."
 
               - label: Before the sheet is published
                 name: notPublished

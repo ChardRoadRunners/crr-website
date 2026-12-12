@@ -30,6 +30,8 @@ interface Labels {
 
 interface Props {
 	standings: Standings;
+	/** Shown in every cell of a race that was called off, e.g. "n/a". */
+	cancelledMark: string;
 	menHeading: string;
 	womenHeading: string;
 	labels: Labels;
@@ -42,6 +44,7 @@ interface Props {
 
 const {
 	standings,
+	cancelledMark,
 	menHeading,
 	womenHeading,
 	labels,
@@ -64,7 +67,8 @@ const tables = [
  * render the same. The dash is explained in the key above the grid rather
  * than repeated into 570 hidden spans, one per cell.
  */
-const cell = (points: number | null) => (points === null ? '–' : String(points));
+const cell = (points: number | null, i: number) =>
+	standings.cancelled[i] ? cancelledMark : points === null ? '–' : String(points);
 ---
 
 {
@@ -174,14 +178,14 @@ const cell = (points: number | null) => (points === null ? '–' : String(points
 									<th scope="row" class="sticky-name px-2 py-2 font-normal sm:px-3">
 										{runner.name}
 									</th>
-									{runner.racePoints.map((points) => (
+									{runner.racePoints.map((points, i) => (
 										<td
 											class:list={[
 												'px-2 py-2 text-right tabular-nums sm:px-3',
-												points === null && 'text-base-content/40',
+												(points === null || standings.cancelled[i]) && 'text-base-content/40',
 											]}
 										>
-											{cell(points)}
+											{cell(points, i)}
 										</td>
 									))}
 									<td class="px-2 py-2 text-right tabular-nums sm:px-3">{runner.bonus}</td>
