@@ -13,7 +13,7 @@ category: Race Report
 clubRace: false
 heroImage: ./images/262ad5cb-ed41-44b2-9edd-d9927813704e.webp
 heroImageAlt: Marie and Mike at Wellington Monument 2026
-heroImageCrop: upper
+heroImageCrop: top
 excerpt: Chard Road Runners enjoyed a fantastic day at the Wellington Monument 10K on Sunday 13th December, with both club runners achieving 1st place in their age categories.
 draft: false
 ---
