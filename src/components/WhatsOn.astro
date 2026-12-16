@@ -24,10 +24,16 @@
 // and the white "Run with us" below it is clearly where the newcomer part of
 // the page begins. The handicap stays the sky-blue tile: the newest result is
 // the thing to see first. Set 17 November 2026.
+import { getEntry } from 'astro:content';
 import FeedCard from './FeedCard.astro';
 import FormattedDate from './FormattedDate.astro';
 import { CHAMPIONSHIP_SEASON } from '../consts';
-import { getChampionshipStandings, racesScored, type RunnerStanding } from '../utils/championship';
+import {
+	getChampionshipStandings,
+	markCancelled,
+	racesScored,
+	type RunnerStanding,
+} from '../utils/championship';
 import { getComingUp } from '../utils/coming-up';
 import { fillNight, getHandicapResults } from '../utils/handicap-results';
 import { getPosts, nightHref } from '../utils/news';
@@ -64,12 +70,18 @@ interface Props {
 
 const words = Astro.props;
 
-const [handicap, standings, comingUp, posts] = await Promise.all([
+const [handicap, sheet, resultsPage, comingUp, posts] = await Promise.all([
 	getHandicapResults(),
 	getChampionshipStandings(),
+	getEntry('pages', 'results'),
 	getComingUp({ limit: 4 }),
 	getPosts(),
 ]);
+
+// Races called off live in the Results page's content, not on the sheet, so
+// "races run" here agrees with the Results page.
+const standings =
+	sheet && resultsPage ? markCancelled(sheet, resultsPage.data.championship.cancelled) : sheet;
 
 const night = handicap?.nights[0];
 const podium = night && !night.winnerOnly ? night.finishers.filter((f) => f.position !== null).slice(0, 3) : [];

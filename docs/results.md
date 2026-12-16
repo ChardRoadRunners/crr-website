@@ -417,6 +417,15 @@ included) has been run, one where nobody does is still to come. That is a count
 of what the sheet shows, not scoring — `racesScored` in
 `src/utils/championship.ts`, pinned by `npm run check:championship`.
 
+**A race that is called off** stays on the sheet's Races tab, untouched (the
+sheet has no way to say "cancelled"). Add its name, spelled exactly as on the
+Races tab, to **Races called off** in the CMS (`cancelled` under `championship`
+in `src/content/pages/results.md`). The site then shows the mark beside it
+("n/a") in every runner's cell, counts it as run, and leaves it out of "Still
+to come". A name that matches no race fails the build and says so. Empty the
+list at the season switch-over. First used for the 2026 Herepath Half, which
+did not go ahead (Matthew, 12 December 2026).
+
 ### Find your name
 
 A search box at the top of the Results page: type part of a name and see that

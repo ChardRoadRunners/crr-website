@@ -33,6 +33,9 @@ championship:
     Don’t forget to submit your own result on the championship form after every race — no form, no points!!
   progress: '{run} of {total} races run.'
   stillToCome: 'Still to come: {races}.'
+  cancelled:
+    - Herepath Half
+  cancelledMark: n/a
   notPublished: The standings are moving over to this page and are not quite ready. Until they are, they go out on Facebook as they always have.
   emptyState: No results in this year's championship yet. The first race of the season will fill this in.
   womenHeading: Women

@@ -533,6 +533,12 @@ const resultsPage = z.object({
     progress: z.string(),
     stillToCome: z.string(),
 
+    // Races that were called off. Each name must match the sheet's Races tab
+    // exactly. They stay in the table, show cancelledMark for everybody, and
+    // count as done in "races run". Clear the list when the season changes.
+    cancelled: z.array(z.string()).default([]),
+    cancelledMark: z.string(),
+
     // Shown while CHAMPIONSHIP_CSV_URL is empty. A real state with real
     // copy, not an error being swallowed — everything that can actually go
     // wrong with a published sheet fails the build instead.

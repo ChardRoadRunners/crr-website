@@ -22,7 +22,7 @@
 import assert from 'node:assert/strict';
 
 const { parseCsv } = await import(new URL('../src/utils/csv.ts', import.meta.url).href);
-const { parseStandings, racesScored } = await import(new URL('../src/utils/championship.ts', import.meta.url).href);
+const { parseStandings, racesScored, racesToCome, markCancelled } = await import(new URL('../src/utils/championship.ts', import.meta.url).href);
 const { assertNotHtml, retryDelayMs, describeStatus } = await import(
 	new URL('../src/utils/sheet.ts', import.meta.url).href
 );
@@ -144,6 +144,19 @@ check('races scored counts a race anybody ran, a 0 included, and not one nobody 
 	const standings = parse(standingsCsv({ rows }));
 	assert.equal(standings.races.length, 3);
 	assert.equal(racesScored(standings), 2);
+});
+
+check('a cancelled race counts as run and is not still to come', () => {
+	// Axmouth run; Slay the dragon called off, nobody ran it; Frogmary to come.
+	const rows = [['Ann Example', 'F', '10', '', '']];
+	const standings = markCancelled(parse(standingsCsv({ rows })), ['Slay the dragon 10k']);
+	assert.deepEqual(standings.cancelled, [false, true, false]);
+	assert.equal(racesScored(standings), 2);
+	assert.deepEqual(racesToCome(standings), ['Frogmary Parkrun']);
+});
+
+check('a cancelled race that is not on the sheet fails the build, naming it', () => {
+	assert.throws(() => markCancelled(parse(standingsCsv()), ['Herepath Hlaf']), /Herepath Hlaf/);
 });
 
 check('a renamed summary column fails the build, naming the column', () => {
