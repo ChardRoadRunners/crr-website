@@ -7,9 +7,22 @@ X-WR-CALNAME:CRR - Socials
 X-WR-TIMEZONE:Europe/London
 X-WR-CALDESC:Social events calendar. Pub runs\, parties and get togethers. 
 BEGIN:VEVENT
+DTSTART:20261211T183000Z
+DTEND:20261211T233000Z
+DTSTAMP:20261218T081923Z
+UID:5gj8mok6am7qn1d4dbv2juja0s@google.com
+CREATED:20261115T103535Z
+LAST-MODIFIED:20261115T103535Z
+LOCATION:Chard Rugby Football Club\, Essex Cl\, Chard TA20 1RH\, UK
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:CRR - Xmas Party
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
 DTSTART:20261122T090000Z
 DTEND:20261122T110000Z
-DTSTAMP:20261215T214306Z
+DTSTAMP:20261218T081923Z
 UID:190o17hsv6e4ldhrjplat5eijt@google.com
 CREATED:20261115T115354Z
 DESCRIPTION:Club Reccy of the new Full MontyCute course\, bring your wellie
@@ -23,22 +36,9 @@ SUMMARY:Full MontyCute Reccy
 TRANSP:OPAQUE
 END:VEVENT
 BEGIN:VEVENT
-DTSTART:20261211T183000Z
-DTEND:20261211T233000Z
-DTSTAMP:20261215T214306Z
-UID:5gj8mok6am7qn1d4dbv2juja0s@google.com
-CREATED:20261115T103535Z
-LAST-MODIFIED:20261115T103535Z
-LOCATION:Chard Rugby Football Club\, Essex Cl\, Chard TA20 1RH\, UK
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:CRR - Xmas Party
-TRANSP:OPAQUE
-END:VEVENT
-BEGIN:VEVENT
 DTSTART:20261222T190000Z
 DTEND:20261222T200000Z
-DTSTAMP:20261215T214306Z
+DTSTAMP:20261218T081923Z
 UID:sjhh0en5d1qschdq0lftnbiiio@google.com
 CREATED:20261215T204211Z
 DESCRIPTION:The annual Christmas lights run around town\, 4-5 miles at a re
@@ -49,6 +49,25 @@ LOCATION:Chard Cricket Club\, Dening Field\, Zembard Lane\, Chard TA20 1JL\
 SEQUENCE:0
 STATUS:CONFIRMED
 SUMMARY:Christmas Lights Run
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261227T100000Z
+DTEND:20261227T113000Z
+DTSTAMP:20261218T081923Z
+UID:hvsilqgi6up20mntcvu51jp5fs@google.com
+CREATED:20261217T111857Z
+DESCRIPTION:It’s the Boxing Day mile! Race off some Xmas timber with\, that
+ ’s right\, a mile race.\n\nDue to limited space at the reservoir there isn’
+ t parking at the meeting point (Angler’s Car Park at Chard Reservoir) find 
+ somewhere suitable nearby. \n\nThen\, race a mile and go back to eating min
+ ce pies.
+LAST-MODIFIED:20261217T111857Z
+LOCATION:Chard Reservoir - Anglers Car Park\, Chaffcombe Ln\, Chaffcombe\, 
+ Chard TA20 1RR\, UK
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Boxing Day Mile (not on Boxing Day this year)
 TRANSP:OPAQUE
 END:VEVENT
 END:VCALENDAR
