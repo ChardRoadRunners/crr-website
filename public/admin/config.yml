@@ -378,6 +378,30 @@ collections:
           While this is ticked the report is saved but does not appear on the
           live site. Untick it when you are ready for people to see it.
 
+      # Automatic Facebook and Instagram posts. Mirrors `social` and
+      # `socialCaption` in src/content.config.ts. Ticked by default for a new
+      # report; a file with no `social` key (everything written before this
+      # existed) is not posted. See docs/social-posting.md.
+      - label: Post to Facebook and Instagram
+        name: social
+        widget: boolean
+        required: false
+        default: true
+        hint: >-
+          Ticked, the report goes to the club's Facebook Page and Instagram at
+          the next posting time (weekdays 6pm, weekends 10am), with its photos.
+          Untick it for anything that is not about running. It only goes once,
+          so changes made after it has gone out stay on the website.
+
+      - label: Social media caption
+        name: socialCaption
+        widget: text
+        required: false
+        hint: >-
+          Optional. Leave it empty and the report itself goes out, word for
+          word. Fill it in for a shorter version. Either way the title goes
+          first, and Instagram gets the club hashtags at the end.
+
       - label: The report
         name: body
         widget: markdown
@@ -505,6 +529,30 @@ collections:
         hint: >-
           While this is ticked the post is saved but does not appear on the
           live site. Untick it when you are ready for people to see it.
+
+      # Automatic Facebook and Instagram posts. Mirrors `social` and
+      # `socialCaption` in src/content.config.ts. Ticked by default for a new
+      # post; a file with no `social` key (everything written before this
+      # existed) is not posted. See docs/social-posting.md.
+      - label: Post to Facebook and Instagram
+        name: social
+        widget: boolean
+        required: false
+        default: true
+        hint: >-
+          Ticked, the post goes to the club's Facebook Page and Instagram at
+          the next posting time (weekdays 6pm, weekends 10am), with its photos.
+          Untick it for anything that is not about running. It only goes once,
+          so changes made after it has gone out stay on the website.
+
+      - label: Social media caption
+        name: socialCaption
+        widget: text
+        required: false
+        hint: >-
+          Optional. Leave it empty and the post itself goes out, word for
+          word. Fill it in for a shorter version. Either way the title goes
+          first, and Instagram gets the club hashtags at the end.
 
       - label: The post
         name: body
@@ -1821,6 +1869,37 @@ collections:
             name: shareHeading
             widget: string
             hint: Above the share buttons at the foot of each club news post.
+
+      # Not a page: the settings for automatic Facebook and Instagram posts.
+      # Mirrors socialSettings in src/content.config.ts. Added 19 December 2026.
+      - name: social
+        label: Facebook and Instagram posts
+        file: src/content/pages/social.md
+        description: >-
+          The words added to every automatic post. Whether a post goes out is
+          ticked on the post itself.
+        fields:
+          - { name: page, widget: hidden, default: social }
+
+          - label: Instagram hashtags
+            name: hashtags
+            widget: string
+            required: false
+            hint: >-
+              Added to the end of every Instagram post, on one line. Only the
+              club's own tags: general ones like #running do nothing for us.
+              Facebook posts get no hashtags.
+
+          - label: Line where a race report is cut short
+            name: reportCutLine
+            widget: string
+            hint: >-
+              Instagram allows 2,200 characters. A longer report is cut at the
+              end of a sentence and this line is added.
+
+          - label: Line where a news post is cut short
+            name: newsCutLine
+            widget: string
 
       # The Our Races page, /our-races. Mirrors ourRacesPage in
       # src/content.config.ts. The races themselves are under "Our races".

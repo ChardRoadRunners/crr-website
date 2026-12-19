@@ -17,7 +17,9 @@ Seven, all in `src/content/`:
   not a report on a race. Added 28 October 2026. See *news frontmatter* below.
 - **`races`** — the two club-hosted races.
 - **`pages`** — copy for one-off pages (`home.md`, `join-us.md`, `pub-runs.md`,
-  `calendar.md`, `contact.md`, `results.md`, `news.md`, `our-races.md`).
+  `calendar.md`, `contact.md`, `results.md`, `news.md`, `our-races.md`), plus
+  `social.md`, which is not a page: the hashtags and cut-off lines for the
+  automatic Facebook and Instagram posts (`docs/social-posting.md`).
   A discriminated union: each entry is its own shape, picked by the `page`
   field. Some of these pages carry only the wording around a list whose
   contents come from elsewhere — `calendar.md`, `pub-runs.md` and `results.md`
@@ -88,6 +90,18 @@ Pages: `/news/<file name>/`, from `src/pages/news/[...slug].astro`, with the
 same layout (`BlogPost.astro`) and share card as a race report. The News page
 is `/news/`. Both kinds, and the handicap results, are merged newest first by
 `src/utils/news.ts`, which keeps each kind's own date rule.
+
+### Facebook and Instagram fields (race reports and news)
+
+Added 19 December 2026 for the automatic posts (`docs/social-posting.md`).
+
+- **`social`** — "Post to Facebook and Instagram". The CMS ticks it for a new
+  post. **A file without the key is not posted**: the schema defaults it to
+  false, so the archive, written before the box existed, never floods the Page.
+  Posts dated before `SOCIAL_START` in `src/consts.ts` are never queued either,
+  ticked or not.
+- `socialCaption` — optional. Empty means the post's own text goes out, word
+  for word.
 
 ### The CMS mirrors this schema
 

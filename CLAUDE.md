@@ -63,6 +63,13 @@ See `crr-sitemap.md` for the page structure and content plan. Read it before pro
   stop. Deployed by hand from that folder, not by a push. `base_url` in
   `public/admin/config.yml` points at it and does not change when the site's
   domain does. See `workers/cms-auth/README.md`.
+- **A fourth Worker** — `social-poster` in `workers/social-poster/` — posts
+  ticked race reports and club news to the club's Facebook Page and Instagram,
+  weekdays 6pm and weekends 10am. The build writes the queue, `/social.json`,
+  and JPEG copies of the photos (`src/utils/social.ts`); the Worker only
+  carries them to Meta. The Facebook token is a secret on that Worker, never in
+  the repository. Same Workers Build shape as `diary-rebuild`. See
+  `docs/social-posting.md` and `workers/social-poster/README.md`.
 - **The club calendars are saved copies, not live fetches.** A nightly GitHub
   workflow, `.github/workflows/fetch-calendars.yml`, downloads the five Google
   calendars at 02:17 UTC and commits them to `src/data/calendars/` when they

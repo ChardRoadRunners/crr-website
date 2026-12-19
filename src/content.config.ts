@@ -87,6 +87,12 @@ const raceReports = defineCollection({
 
       excerpt: z.string(),
       draft: z.boolean().default(false),
+      // Automatic Facebook and Instagram posts (src/utils/social.ts). The CMS
+      // ticks the box for a new post; a post with no `social` key, which is
+      // everything from before it existed, is not posted.
+      social: z.boolean().default(false),
+      // Optional. Empty means the post's own text goes out.
+      socialCaption: z.string().optional(),
     }),
 });
 
@@ -124,6 +130,12 @@ const news = defineCollection({
         .default([]),
       excerpt: z.string(),
       draft: z.boolean().default(false),
+      // Automatic Facebook and Instagram posts (src/utils/social.ts). The CMS
+      // ticks the box for a new post; a post with no `social` key, which is
+      // everything from before it existed, is not posted.
+      social: z.boolean().default(false),
+      // Optional. Empty means the post's own text goes out.
+      socialCaption: z.string().optional(),
     }),
 });
 
@@ -762,6 +774,18 @@ const ourRacesPage = z.object({
   questionsLabel: z.string(),
 });
 
+// Not a page: the settings for automatic Facebook and Instagram posts, in
+// src/content/pages/social.md. Here so the committee can change them in the
+// CMS. Added 19 December 2026; see src/utils/social.ts.
+const socialSettings = z.object({
+  page: z.literal("social"),
+  // Instagram only, on one line, after the caption. Facebook gets none.
+  hashtags: z.string().default(""),
+  // Added where a post is too long for Instagram and has been cut.
+  reportCutLine: z.string().min(1),
+  newsCutLine: z.string().min(1),
+});
+
 // One collection, one file per page, each page its own shape. The `page`
 // field picks the branch — which also means a validation error names the
 // field that's wrong instead of listing every page's fields at once.
@@ -776,6 +800,7 @@ const pages = defineCollection({
     resultsPage,
     newsPage,
     ourRacesPage,
+    socialSettings,
   ]),
 });
 
