@@ -136,3 +136,19 @@ export const CHAMPIONSHIP_SEASON = '2026';
  * championship above.
  */
 export const HANDICAP_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREOKUftjpqek53TfF5F0YufusECV5zVBanPOsa8FleBVD6fOCg-JKtiTH140ElyVa_IahREU4wX3SZ/pub?gid=2&single=true&output=csv';
+
+/**
+ * Automatic Facebook and Instagram posts: the first day a post can go out.
+ *
+ * Only race reports and club news posts dated on or after this, with "Post to
+ * Facebook and Instagram" ticked, go into /social.json for the posting Worker
+ * (workers/social-poster/). A race report counts from its "Date written" if it
+ * has one, otherwise from its last race; a news post from its "Date posted".
+ *
+ * A guard for the archive. Posts written before the tick box existed count as
+ * unticked anyway, but the CMS ticks the box by default, and somebody fixing a
+ * typo in a 2019 report must not send it to the club's Page. Leave this alone
+ * once posting is live; moving it later would let older ticked posts through.
+ * See docs/social-posting.md.
+ */
+export const SOCIAL_START = new Date('2026-12-19');
