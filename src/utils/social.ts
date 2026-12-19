@@ -104,13 +104,13 @@ export async function photoFiles(post: SocialPost): Promise<{ file: string; alt:
  * a carousel to the first one's shape, which is why they are all made square.
  * The Facebook copy keeps the photo's own shape.
  */
-export async function photoJpeg(file: string, square: boolean): Promise<Uint8Array> {
+export async function photoJpeg(file: string, square: boolean): Promise<Buffer> {
 	// rotate() with no angle follows the phone's own orientation flag first.
 	const image = sharp(file).rotate();
 	const resized = square
 		? image.resize(SQUARE, SQUARE, { fit: 'contain', background: BAND })
 		: image.resize(FACEBOOK_LONG_SIDE, FACEBOOK_LONG_SIDE, { fit: 'inside', withoutEnlargement: true });
-	return new Uint8Array(await resized.flatten({ background: BAND }).jpeg({ quality: 85, mozjpeg: true }).toBuffer());
+	return resized.flatten({ background: BAND }).jpeg({ quality: 85, mozjpeg: true }).toBuffer();
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };

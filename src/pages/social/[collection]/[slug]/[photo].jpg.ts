@@ -31,4 +31,4 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ file: string; square: boolean }> = async ({ props }) =>
-	new Response(await photoJpeg(props.file, props.square), { headers: { 'Content-Type': 'image/jpeg' } });
+	new Response(new Uint8Array(await photoJpeg(props.file, props.square)), { headers: { 'Content-Type': 'image/jpeg' } });

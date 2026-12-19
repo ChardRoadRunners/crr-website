@@ -19,8 +19,8 @@ import { isQueued, photoFiles, postPath, socialDate, socialText } from '../utils
 export const GET: APIRoute = async ({ site }) => {
 	if (!site) throw new Error('social.json needs `site` set in astro.config.mjs, for the photo addresses.');
 
-	const settings = await getEntry('pages', 'social');
-	if (settings?.data.page !== 'social') throw new Error('src/content/pages/social.md is missing.');
+	const words = (await getEntry('pages', 'social'))?.data;
+	if (words?.page !== 'social') throw new Error('src/content/pages/social.md is missing.');
 
 	const posts = [...(await getCollection('race-reports', isQueued)), ...(await getCollection('news', isQueued))].sort(
 		(a, b) => socialDate(a).valueOf() - socialDate(b).valueOf(),
@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ site }) => {
 			const photos = await photoFiles(post);
 			const photo = (n: number, square: boolean) =>
 				new URL(`/social/${post.collection}/${post.id}/${n}${square ? '-square' : ''}.jpg`, site).href;
-			const text = await socialText(post, settings.data);
+			const text = await socialText(post, words);
 			return {
 				// Never changes for a post, so it is what the Worker records.
 				id: `${post.collection}/${post.id}`,
