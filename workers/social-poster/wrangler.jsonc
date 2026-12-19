@@ -1,0 +1,44 @@
+{
+	// The Worker that posts to the club's Facebook Page and Instagram. A
+	// separate Worker from the site, for the same reason as diary-rebuild: the
+	// site's own wrangler.jsonc is assets-only. See README.md.
+
+	// Must match the Worker's name in the Cloudflare dashboard exactly. Wrangler
+	// deploys to whatever this says, so a mismatch quietly creates a second
+	// Worker without the secrets in it.
+	"name": "social-poster",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+
+	// Weekdays 18:00 and weekends 10:00, UK time. Cron runs in UTC, which is UK
+	// time in winter and an hour behind it in summer, so each slot is listed at
+	// both hours and the code acts only on the one that is right today.
+	"triggers": {
+		"crons": ["0 17,18 * * MON-FRI", "0 9,10 * * SAT,SUN"]
+	},
+
+	"vars": {
+		// "true": read the queue and log what would be posted, post nothing.
+		// Set to "false" in its own commit to go live. See README.md.
+		"DRY_RUN": "true",
+		"SITE_URL": "https://chardroadrunners.com",
+		// Found with the Page token on 18 December 2026. Not secret: the Page ID
+		// is in the Page's own address.
+		"FACEBOOK_PAGE_ID": "104663597548486",
+		"INSTAGRAM_ACCOUNT_ID": "17841418578533229",
+		// The sender of failure emails. Must be on a domain that uses Cloudflare
+		// Email Routing; it does not need to be an address anyone reads.
+		"ALERT_FROM": "website@chardroadrunners.com"
+	},
+
+	// The record of what has been posted, so nothing goes out twice. No `id`:
+	// Wrangler creates the namespace on the first deploy and reuses it after.
+	"kv_namespaces": [{ "binding": "SOCIAL_STATE" }],
+
+	// Failure emails, through Email Routing. It only delivers to addresses
+	// verified as destinations there. The address itself is the ALERT_TO
+	// secret, never in this file: the repository is public.
+	"send_email": [{ "name": "ALERT_EMAIL" }],
+
+	"observability": { "enabled": true }
+}
