@@ -28,7 +28,9 @@
 		"INSTAGRAM_ACCOUNT_ID": "17841418578533229",
 		// The sender of failure emails. Must be on a domain that uses Cloudflare
 		// Email Routing; it does not need to be an address anyone reads.
-		"ALERT_FROM": "website@chardroadrunners.com"
+		"ALERT_FROM": "website@chardroadrunners.com",
+		// Where a reply to a failure email goes, since ALERT_FROM only sends.
+		"ALERT_REPLY_TO": "webmaster@chardroadrunners.com"
 	},
 
 	// The record of what has been posted, so nothing goes out twice. No `id`:

@@ -33,7 +33,8 @@ here. Why it works this way, and what Kate asked for: `docs/social-posting.md`.
 | `META_PAGE_TOKEN` | **Secret** | The never-expiring Page token for the Chard Road Runners Page. Never in the repository, a chat or a sheet. |
 | `ALERT_TO` | **Secret** | Where failure emails go. Must be a verified destination address in Cloudflare Email Routing. A secret only because the repository is public. |
 | `DRY_RUN` | Variable, in `wrangler.jsonc` | `"true"` logs what it would post and posts nothing. |
-| `SITE_URL`, `FACEBOOK_PAGE_ID`, `INSTAGRAM_ACCOUNT_ID`, `ALERT_FROM` | Variables, in `wrangler.jsonc` | Not secret. |
+| `SITE_URL`, `FACEBOOK_PAGE_ID`, `INSTAGRAM_ACCOUNT_ID` | Variables, in `wrangler.jsonc` | Not secret. |
+| `ALERT_FROM`, `ALERT_REPLY_TO` | Variables, in `wrangler.jsonc` | The alert's sender (send only, no mailbox or routing rule needed) and where a reply goes (webmaster@, which must keep forwarding somewhere). |
 | `SOCIAL_STATE` | KV namespace | The record of what has been posted. Created by Wrangler on the first deploy. |
 | `ALERT_EMAIL` | Send email binding | Sends through Email Routing. |
 

@@ -233,6 +233,7 @@ async function sendAlert(env, item, failures, givenUp) {
 	const raw = [
 		`From: Chard Road Runners website <${env.ALERT_FROM}>`,
 		`To: ${env.ALERT_TO}`,
+		...(env.ALERT_REPLY_TO ? [`Reply-To: ${env.ALERT_REPLY_TO}`] : []),
 		`Subject: Social media post failed: ${plainSubject(item.title)}`,
 		`Message-ID: <${crypto.randomUUID()}@${env.ALERT_FROM.split('@')[1]}>`,
 		`Date: ${new Date().toUTCString()}`,
