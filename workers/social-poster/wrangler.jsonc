@@ -20,7 +20,7 @@
 	"vars": {
 		// "true": read the queue and log what would be posted, post nothing.
 		// Set to "false" in its own commit to go live. See README.md.
-		"DRY_RUN": "true",
+		"DRY_RUN": "false",
 		"SITE_URL": "https://chardroadrunners.com",
 		// Found with the Page token on 18 December 2026. Not secret: the Page ID
 		// is in the Page's own address.

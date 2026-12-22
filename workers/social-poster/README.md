@@ -110,6 +110,12 @@ who is also an admin of the Meta app:
 **Keep at least two real people as admins of both the Page and the Meta app**,
 so the token can be renewed when somebody steps down.
 
+The Meta app belongs to the club's business portfolio, so people are given it
+there, not on the app's own Roles page (that refuses with "Unable to add a user
+with a role on the app's owning business"): Meta Business Suite → Settings →
+Accounts → Apps → CRR Social Poster → Assign people → full control. Matthew and
+Kate both have it (22 December 2026).
+
 ## Limits
 
 - **Ten photos per post**, hero first. Instagram takes up to 20, but a free

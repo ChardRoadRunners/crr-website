@@ -62,5 +62,6 @@ to Meta.
 ## Still to do at go-live
 
 - Kate turns off Instagram's "share to Facebook" the same day.
-- A second admin is added to the "CRR Social Poster" Meta app.
+- ~~A second admin is added to the "CRR Social Poster" Meta app.~~ Done 22 Dec
+  2026: Kate, through the business portfolio.
 - `DRY_RUN` set to `"false"` in `workers/social-poster/wrangler.jsonc`.
