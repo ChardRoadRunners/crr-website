@@ -101,11 +101,22 @@ who is also an admin of the Meta app:
    `instagram_content_publish`.
 2. Swap it for a long-lived user token in the
    [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/)
-   ("Extend Access Token").
-3. With the long-lived token, `GET /me/accounts` in the Explorer. The
-   `access_token` beside Chard Road Runners is the Page token. Check it in the
-   Debugger: it should say **Expires: Never**.
-4. Paste it into the `META_PAGE_TOKEN` secret. Nothing else changes.
+   ("Extend Access Token" at the bottom). Skip this and the Page token you get
+   next expires in an hour instead of never.
+3. Back in the Explorer, with the long-lived token in the token box, run
+   `GET 104663597548486?fields=name,access_token` (the Page's ID). The
+   `access_token` in the answer is the Page token. (`GET me/accounts` can come
+   back with just your own name and id, which is not it.)
+4. **Check it in the Debugger before saving it.** It must say **Type: Page**,
+   Page ID 104663597548486, and **Expires: Never**. A token that says Type: User
+   is the wrong one, however long it lasts.
+5. Paste it into the `META_PAGE_TOKEN` secret. Nothing else changes.
+
+**What the wrong token looks like.** With a User token saved instead of the Page
+token, Instagram still posts but Facebook fails with *"(#200) Unpublished posts
+must be posted to a page as the page itself"*. That happened on the first live
+run, 23 December 2026. An expired token fails both, with code 190, and the
+alert email says the login has stopped working.
 
 **Keep at least two real people as admins of both the Page and the Meta app**,
 so the token can be renewed when somebody steps down.
