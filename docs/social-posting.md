@@ -30,7 +30,9 @@ to Meta.
 
 - **The Page, not the Group.** Meta took publishing to Groups out of its API in
   April 2024. The Page is the club's public Facebook; the Page is a member of
-  the Group, so an admin can share a post into the Group with one tap.
+  the Group, so an admin can share a post into the Group with one tap. After
+  each post reaches Facebook, Kate gets an email with a link to it as a nudge
+  to do that (Matthew, 23 December 2026; `SHARE_EMAIL` switches it off).
 - **Our own Worker, not a posting service.** Kate wanted several photos, the
   full text and set posting times. Feed-reading services post a title, a link
   and one picture the moment something appears. Meta's API and the Worker are

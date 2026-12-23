@@ -93,6 +93,7 @@ async function postNext(env) {
 		try {
 			record.facebook = await postToFacebook(env, item);
 			await save();
+			await sendShareNudge(env, item, record.facebook);
 		} catch (error) {
 			failures.push(['Facebook', error]);
 		}
@@ -230,11 +231,44 @@ async function sendAlert(env, item, failures, givenUp) {
 		'',
 		`The post on the website: ${item.url}`,
 	];
+	await sendEmail(env, `Social media post failed: ${plainSubject(item.title)}`, lines);
+}
+
+/**
+ * Tell Kate a post is on the Facebook Page, so she can share it into the
+ * members' Facebook group by hand: Meta's API cannot post to groups (April
+ * 2024). Sent once per post, when Facebook accepts it, including when that is
+ * a retry after Instagram went first. Asked for by Matthew, 23 December 2026.
+ *
+ * Switched off by setting SHARE_EMAIL to "false" in wrangler.jsonc; failure
+ * alerts carry on regardless.
+ *
+ * A failure to send this is logged, never thrown: the post is already out and
+ * recorded, and nothing should make it look as if the post failed.
+ */
+async function sendShareNudge(env, item, facebookPostId) {
+	if (env.SHARE_EMAIL !== 'true' || !env.ALERT_EMAIL || !env.ALERT_TO || !env.ALERT_FROM) return;
+	try {
+		await sendEmail(env, `On Facebook now: ${plainSubject(item.title)}`, [
+			`"${item.title}" is now on the club's Facebook Page:`,
+			`https://www.facebook.com/${facebookPostId}`,
+			'',
+			'To put it in the members\' group too, open it, press Share and choose the group.',
+			'',
+			`The post on the website: ${item.url}`,
+		]);
+	} catch (error) {
+		console.error(`Could not send the share email for "${item.title}": ${error.message}`);
+	}
+}
+
+/** A plain-text email to ALERT_TO, from ALERT_FROM, replies to ALERT_REPLY_TO. */
+async function sendEmail(env, subject, lines) {
 	const raw = [
 		`From: Chard Road Runners website <${env.ALERT_FROM}>`,
 		`To: ${env.ALERT_TO}`,
 		...(env.ALERT_REPLY_TO ? [`Reply-To: ${env.ALERT_REPLY_TO}`] : []),
-		`Subject: Social media post failed: ${plainSubject(item.title)}`,
+		`Subject: ${subject}`,
 		`Message-ID: <${crypto.randomUUID()}@${env.ALERT_FROM.split('@')[1]}>`,
 		`Date: ${new Date().toUTCString()}`,
 		'MIME-Version: 1.0',

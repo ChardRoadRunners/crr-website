@@ -19,6 +19,8 @@ that file at each posting time and posts the oldest item it has not posted yet:
 - It **records what it has posted** (in a KV store, a small database Cloudflare
   keeps for the Worker), so nothing goes out twice, even if one platform fails
   and the other succeeds.
+- When a post reaches Facebook it **emails the alert address a link**, so it
+  can be shared into the members' group by hand (`SHARE_EMAIL`).
 - If a post fails it **emails the alert address** and tries again at the next
   slot. After three failures it gives up on that post, says so in the email, and
   moves on, so one bad post cannot block the queue.
@@ -35,6 +37,7 @@ here. Why it works this way, and what Kate asked for: `docs/social-posting.md`.
 | `DRY_RUN` | Variable, in `wrangler.jsonc` | `"true"` logs what it would post and posts nothing. |
 | `SITE_URL`, `FACEBOOK_PAGE_ID`, `INSTAGRAM_ACCOUNT_ID` | Variables, in `wrangler.jsonc` | Not secret. |
 | `ALERT_FROM`, `ALERT_REPLY_TO` | Variables, in `wrangler.jsonc` | The alert's sender (send only, no mailbox or routing rule needed) and where a reply goes (webmaster@, which must keep forwarding somewhere). |
+| `SHARE_EMAIL` | Variable, in `wrangler.jsonc` | `"true"`: after each post reaches Facebook, email `ALERT_TO` a link to it, so it can be shared into the members' Facebook group by hand (Meta's API can't post to groups). Set to `"false"` to stop these emails; failure alerts are unaffected. |
 | `SOCIAL_STATE` | KV namespace | The record of what has been posted. Created by Wrangler on the first deploy. |
 | `ALERT_EMAIL` | Send email binding | Sends through Email Routing. |
 
