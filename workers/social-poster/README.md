@@ -19,6 +19,8 @@ that file at each posting time and posts the oldest item it has not posted yet:
 - It **records what it has posted** (in a KV store, a small database Cloudflare
   keeps for the Worker), so nothing goes out twice, even if one platform fails
   and the other succeeds.
+- When a post reaches Facebook it **emails the alert address a link**, so it
+  can be shared into the members' group by hand (`SHARE_EMAIL`).
 - If a post fails it **emails the alert address** and tries again at the next
   slot. After three failures it gives up on that post, says so in the email, and
   moves on, so one bad post cannot block the queue.
@@ -35,6 +37,7 @@ here. Why it works this way, and what Kate asked for: `docs/social-posting.md`.
 | `DRY_RUN` | Variable, in `wrangler.jsonc` | `"true"` logs what it would post and posts nothing. |
 | `SITE_URL`, `FACEBOOK_PAGE_ID`, `INSTAGRAM_ACCOUNT_ID` | Variables, in `wrangler.jsonc` | Not secret. |
 | `ALERT_FROM`, `ALERT_REPLY_TO` | Variables, in `wrangler.jsonc` | The alert's sender (send only, no mailbox or routing rule needed) and where a reply goes (webmaster@, which must keep forwarding somewhere). |
+| `SHARE_EMAIL` | Variable, in `wrangler.jsonc` | `"true"`: after each post reaches Facebook, email `ALERT_TO` a link to it, so it can be shared into the members' Facebook group by hand (Meta's API can't post to groups). Set to `"false"` to stop these emails; failure alerts are unaffected. |
 | `SOCIAL_STATE` | KV namespace | The record of what has been posted. Created by Wrangler on the first deploy. |
 | `ALERT_EMAIL` | Send email binding | Sends through Email Routing. |
 
@@ -101,11 +104,22 @@ who is also an admin of the Meta app:
    `instagram_content_publish`.
 2. Swap it for a long-lived user token in the
    [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/)
-   ("Extend Access Token").
-3. With the long-lived token, `GET /me/accounts` in the Explorer. The
-   `access_token` beside Chard Road Runners is the Page token. Check it in the
-   Debugger: it should say **Expires: Never**.
-4. Paste it into the `META_PAGE_TOKEN` secret. Nothing else changes.
+   ("Extend Access Token" at the bottom). Skip this and the Page token you get
+   next expires in an hour instead of never.
+3. Back in the Explorer, with the long-lived token in the token box, run
+   `GET 104663597548486?fields=name,access_token` (the Page's ID). The
+   `access_token` in the answer is the Page token. (`GET me/accounts` can come
+   back with just your own name and id, which is not it.)
+4. **Check it in the Debugger before saving it.** It must say **Type: Page**,
+   Page ID 104663597548486, and **Expires: Never**. A token that says Type: User
+   is the wrong one, however long it lasts.
+5. Paste it into the `META_PAGE_TOKEN` secret. Nothing else changes.
+
+**What the wrong token looks like.** With a User token saved instead of the Page
+token, Instagram still posts but Facebook fails with *"(#200) Unpublished posts
+must be posted to a page as the page itself"*. That happened on the first live
+run, 23 December 2026. An expired token fails both, with code 190, and the
+alert email says the login has stopped working.
 
 **Keep at least two real people as admins of both the Page and the Meta app**,
 so the token can be renewed when somebody steps down.

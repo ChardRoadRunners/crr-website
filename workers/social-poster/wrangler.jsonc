@@ -30,7 +30,11 @@
 		// Email Routing; it does not need to be an address anyone reads.
 		"ALERT_FROM": "website@chardroadrunners.com",
 		// Where a reply to a failure email goes, since ALERT_FROM only sends.
-		"ALERT_REPLY_TO": "webmaster@chardroadrunners.com"
+		"ALERT_REPLY_TO": "webmaster@chardroadrunners.com",
+		// "true": after each post reaches Facebook, email ALERT_TO a link so it
+		// can be shared into the members' group by hand. "false" stops these
+		// emails only; failure alerts always go.
+		"SHARE_EMAIL": "true"
 	},
 
 	// The record of what has been posted, so nothing goes out twice. No `id`:
