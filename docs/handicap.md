@@ -160,6 +160,20 @@ version > Deploy**. On first use the script adds the Race history tab and Settin
 Then practise with two phones before the first real race: one in the garden, one in the house.
 Start on one, watch the other pick it up, tap some finishes, try Take over, and Reset.
 
+**Reset a practice on the finish phone, not the start phone.** The finish phone holds the finishes.
+If the start phone resets while the finish phone still holds some, and the finish phone's page is
+then reopened, it puts the old clock back on the sheet and the race appears to be running already
+(found in a two-phone rehearsal, 25 December 2026). Resetting on the finish phone clears both.
+Either way, before the race check both phones: the start phone shows **Start the clock** and the
+finish phone says "Waiting for the start…". If not, Reset on the finish phone.
+
+**Add the race to Events before the day** (date, then `Mile`, `1500m` or `3k`). A race chosen on
+the page instead is dated the day it was chosen, so choosing it at a practice the day before puts
+the wrong date on the result.
+
+**To go back to 1.2:** Deploy > Manage deployments > the pencil > Version: pick the one before >
+Deploy. The link stays the same. What 1.3 added to the sheet can stay; 1.2 ignores it.
+
 ## Version 1.2 — what 27 October 2026 changed
 
 | What happened on the night | What changed |
