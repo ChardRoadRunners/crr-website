@@ -103,7 +103,7 @@
 <main>
   <section id="tab-runners" class="on">
     <div class="racebox">
-      <div><small>Tonight's race</small><strong id="raceType"></strong></div>
+      <div><small>Tonight's race</small><strong id="raceType"></strong><small id="raceDecided"></small></div>
       <button class="btn ghost small" id="raceChange" type="button">Change</button>
     </div>
     <div id="racePick" style="display:none">
@@ -158,6 +158,7 @@
 
   <section id="tab-tokens">
     <p class="hint">Hand out tokens in finishing order. Afterwards, put each runner against the token they hold. Someone who ran without being ticked is under "Everyone else".</p>
+    <p class="status bad" id="tokenState"></p>
     <div id="tokenList"></div>
     <h2 id="noTokenHead" style="display:none">Running, no token yet</h2>
     <p class="hint" id="noTokenList"></p>
@@ -186,9 +187,22 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
   var $ = function (id) { return document.getElementById(id); };
+  // Calls that change a runner on the sheet are counted, so that a runner list
+  // asked for before a change, and arriving after it, is never believed.
+  // An answer can be lost altogether (a phone asleep, a dropped signal), so
+  // neither this nor a runner list still on its way is waited for beyond a minute.
+  var changing = 0, changes = 0, changedAt = 0;
+  function stillChanging() { return changing > 0 && Date.now() - changedAt < 60000; }
   function call(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
+    var changesRunner = /^api_(set|add)/.test(fn);
+    if (changesRunner) { changing += 1; changes += 1; changedAt = Date.now(); }
     return new Promise(function (resolve, reject) {
+      if (changesRunner) {
+        var yes = resolve, no = reject;
+        resolve = function (v) { changing -= 1; yes(v); };
+        reject = function (e) { changing -= 1; no(e); };
+      }
       var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
       runner[fn].apply(runner, [pin].concat(args));
     });
@@ -208,7 +222,7 @@
   function orNull(v) { return none(v) ? null : Number(v); }
   function tidyRunner(r) {
     return {
-      name: String(r.name), running: r.running === true, token: none(r.token) ? null : Number(r.token),
+      name: String(r.name), mf: none(r.mf) ? '' : String(r.mf), running: r.running === true, token: none(r.token) ? null : Number(r.token),
       startSeconds: none(r.startSeconds) ? null : Number(r.startSeconds),
       firstHandicap: r.firstHandicap === true, noData: r.noData === true, guest: r.guest === true,
     };
@@ -220,7 +234,7 @@
   function tidyFinish(f) { return { id: String(f.id), atMs: orNull(f.atMs), clockSeconds: orNull(f.clockSeconds), removed: f.removed === true }; }
   function tidyRace(r) {
     r = r || {};
-    return { iso: r.iso || '', label: r.label || '', type: r.type || 'handicap', kind: r.kind === 'mass' ? 'mass' : 'handicap', typeLabel: r.typeLabel || 'Handicap 5k' };
+    return { iso: r.iso || '', label: r.label || '', type: r.type || 'handicap', kind: r.kind === 'mass' ? 'mass' : 'handicap', typeLabel: r.typeLabel || 'Handicap 5k', decided: none(r.decided) ? '' : String(r.decided) };
   }
   function tidyState(s) {
     return {
@@ -365,11 +379,18 @@
       Array.prototype.forEach.call(document.querySelectorAll('section'), function (s) { s.classList.toggle('on', s.id === 'tab-' + b.dataset.tab); });
       if (b.dataset.tab === 'result') loadResult();
       render();
+      if (/runners|start|tokens/.test(b.dataset.tab)) freshRunners();
     };
   });
 
   // ------------------------------------------------------------- the rules
   function isMass() { return state.race.kind === 'mass'; }
+  // Said on the Runners tab, before the race, while there is time to fix it.
+  function howDecided() {
+    return state.race.decided === 'flat' ? 'Flat out: first man and first woman across the line win'
+      : state.race.decided === 'age' ? 'Decided on age grade, which this page does not work out yet'
+      : 'No winners will be named: “How it is decided” on the Events tab should say Flat out or Age grade';
+  }
   function running() { return state.runners.filter(function (r) { return r.running; }); }
   function findRunner(name) { return state.runners.filter(function (r) { return r.name === name; })[0] || null; }
   // Who goes when. A runner with no start time, or a guest, is in no group
@@ -432,6 +453,7 @@
   function renderRace() {
     var none_ = !state.race.iso;
     $('raceType').textContent = none_ ? 'Not chosen yet' : state.race.typeLabel;
+    $('raceDecided').textContent = none_ || !isMass() ? '' : howDecided();
     var open = picking || none_;
     $('racePick').style.display = open ? 'block' : 'none';
     $('raceChange').textContent = picking ? 'Cancel' : 'Change';
@@ -489,7 +511,17 @@
         var startTxt = r.guest ? 'guest' : noStart ? 'no start time' : clock(r.startSeconds);
         start = el('span', { cls: 't' + (noStart && r.running ? ' badge warn' : ''), text: startTxt });
       }
-      var row = el('div', { cls: 'row' }, [check, label, chip, start]);
+      // A flat-out race has a men's and a women's winner, so everyone running
+      // needs an M or an F. Somebody added on the day has neither until asked.
+      var sexes = mass && state.race.decided === 'flat' && r.running && !r.mf ? ['M', 'F'].map(function (sex) {
+        var b = el('button', { cls: 'chip', type: 'button', text: sex, 'aria-label': r.name + ': ' + sex });
+        b.onclick = function () {
+          r.mf = sex; render();
+          call('api_setMf', r.name, sex).catch(function (e) { r.mf = ''; render(); toast(errText(e)); });
+        };
+        return b;
+      }) : [];
+      var row = el('div', { cls: 'row' }, [check, label, chip, start].concat(sexes));
       check.onclick = label.onclick = function () { toggleRunning(r); };
       if (start) start.onclick = function () { editStart(r, row); };
       list.appendChild(row);
@@ -531,6 +563,39 @@
       state.runners = s.runners; state.step = s.step; render();
     });
   }
+
+  // The runner list, kept up to date. Until 1.4 a phone read it once, when the
+  // page opened. At the Country Mile (27 Dec 2026) the runners were ticked on
+  // one phone after the other had opened, and its token boxes had nobody
+  // under "Running tonight" until its page was reloaded. So: ask again when
+  // Runners, Start or Tokens is opened, and every ten seconds while Tokens is
+  // showing. Never while a change made here is still on its way, and never
+  // under somebody's thumb (a pick list or a box being typed in).
+  var fetching = 0; // when the list still on its way was asked for
+  function onTab(name) { return $('tab-' + name).classList.contains('on'); }
+  function busyHere() {
+    var a = document.activeElement;
+    return !!late || (!!a && (a.tagName === 'SELECT' || !!(a.closest && a.closest('#runnerList input')))) || !!$('runnerList').querySelector('input');
+  }
+  function tokenState(text) { $('tokenState').textContent = text; }
+  function freshRunners() {
+    if (!local || !state || (fetching && Date.now() - fetching < 60000) || stillChanging() || document.hidden || busyHere()) return;
+    fetching = Date.now();
+    var at = changes, race = local.raceKey;
+    if (!running().length) tokenState('Fetching the runners…');
+    call('api_state').then(function (raw) {
+      fetching = 0; tokenState('');
+      if (!local || local.raceKey !== race || stillChanging() || changes !== at || busyHere()) return;
+      var s = tidyState(raw);
+      if (JSON.stringify([s.runners, s.race]) === JSON.stringify([state.runners, state.race])) return;
+      if (s.race.iso + '|' + s.race.type !== race) return; // watch() deals with a different race
+      state.runners = s.runners; state.step = s.step; state.race = s.race; render();
+    }).catch(function () {
+      fetching = 0;
+      tokenState('Could not fetch the runners just now. Trying again; the finishes are safe.');
+    });
+  }
+  setInterval(function () { if (local && onTab('tokens')) freshRunners(); }, 10000);
 
   var lastBeep = null;
   function renderGroups() {
@@ -861,10 +926,14 @@
         var ul = el('ul', {}); problems.forEach(function (p) { ul.appendChild(el('li', { text: p })); });
         box.appendChild(el('div', { cls: 'problems' }, [el('strong', { text: 'Sort these out before saving' }), ul]));
       }
-      if (mass && rows.some(function (x) { return none(x.ageGrade); })) {
-        box.appendChild(el('p', { cls: 'hint', text: 'This race is decided on age grade, which this page does not work out yet. The order below is the order across the line.' }));
+      var race = tidyRace(r.race);
+      if (mass && race.decided !== 'flat') {
+        box.appendChild(el('p', { cls: 'hint', text: (race.decided === 'age'
+          ? 'This race is decided on age grade, which this page does not work out yet.'
+          : 'The Events tab does not say how this race is decided, so no winners are named. For the first man and first woman, put Flat out in “How it is decided” and refresh.')
+          + ' The order below is the order across the line.' }));
       }
-      var table = el('table', {}, [el('tr', {}, (mass ? ['', 'Runner', 'Time', 'Age grade'] : ['', 'Runner', 'Run', 'vs start']).map(function (h) { return el('th', { text: h }); }))]);
+      var table = el('table', {}, [el('tr', {}, (mass ? ['', 'Runner', 'Time', race.decided === 'age' ? 'Age grade' : ''] : ['', 'Runner', 'Run', 'vs start']).map(function (h) { return el('th', { text: h }); }))]);
       rows.forEach(function (x) {
         table.appendChild(el('tr', { cls: x.winner === true ? 'win' : '' }, [
           el('td', { text: none(x.position) ? '–' : String(x.position) }),
@@ -905,7 +974,7 @@
     }
     clearTimeout(saveTimer); b.disabled = true;
     call('api_saveRace', problemCount > 0).then(function (d) {
-      toast('Saved ' + d.saved + ' runners' + (d.winner ? '. Winner: ' + d.winner : ''));
+      toast('Saved ' + d.saved + ' runners' + (d.winner ? (/ and /.test(d.winner) ? '. Winners: ' : '. Winner: ') + d.winner : ''));
       try { localStorage.removeItem(local.key); } catch (e) {}
       local = null; late = null; problemCount = 0;
       resetSave(); load();

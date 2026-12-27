@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../sheets/handicap/scoring.gs', import.meta.url), 'utf8');
 const S = new Function(
-  `${source}\nreturn { secondsToClock, clockToSeconds, roundToStep, suggestStartTime, goAtTimes, startGroups, slowestStartSeconds, raceResult, massResult, raceTypeFromText, RACE_TYPES };`,
+  `${source}\nreturn { secondsToClock, clockToSeconds, roundToStep, suggestStartTime, goAtTimes, startGroups, slowestStartSeconds, raceResult, massResult, raceTypeFromText, decidedFromText, RACE_TYPES };`,
 )();
 
 const red = (s) => `\u001b[31m${s}\u001b[0m`;
@@ -246,9 +246,39 @@ check('a mass-start time is the clock time, in whole seconds rounded up, and sta
 	assert.equal(r.rows[2].note, 'No finish recorded');
 	assert.deepEqual(r.problems, []);
 });
-check('nobody is called the winner, and no age grade is made up, until age grading is built', () => {
-	const r = S.massResult([{ name: 'A', mf: 'F', token: 1 }], [{ clockSeconds: 400 }], 'mile');
-	assert.deepEqual([r.rows[0].winner, r.rows[0].ageGrade], [false, null]);
+check('nobody is called the winner on age grade, or when nobody has said how it is decided', () => {
+	for (const decided of ['age', '', undefined]) {
+		const r = S.massResult([{ name: 'A', mf: 'F', token: 1 }], [{ clockSeconds: 400 }], 'mile', decided);
+		assert.deepEqual([r.rows[0].winner, r.rows[0].ageGrade], [false, null]);
+	}
+});
+
+console.log('\nVersion 1.4: a flat-out race, as the Country Mile was on 27 December 2026');
+check('how it is decided is read from Events, and never guessed', () => {
+	const cases = { 'Flat out': 'flat', flat: 'flat', 'First across the line': 'flat', 'Age Grade': 'age', 'age graded': 'age', 'Age-graded': 'age',
+		'': '', Handicap: '', 'Average': '' };
+	for (const [text, decided] of Object.entries(cases)) assert.equal(S.decidedFromText(text), decided, JSON.stringify(text));
+	assert.equal(S.decidedFromText(undefined), '');
+});
+const flat = (...mfs) => S.massResult(mfs.map((mf, i) => ({ name: `R${i + 1}`, mf, token: i + 1 })), mfs.map((_, i) => ({ clockSeconds: 300 + i * 10 })), 'mile', 'flat');
+const winners = (r) => r.rows.filter((x) => x.winner).map((x) => [x.name, x.note]);
+check('the first man and the first woman across the line win', () => {
+	assert.deepEqual(winners(flat('M', 'M', 'F', 'F')), [['R1', "Men's winner"], ['R3', "Women's winner"]]);
+	assert.deepEqual(winners(flat('F', 'F')), [['R1', "Women's winner"]]);
+});
+check('a finisher with no M or F leaves a winner behind them unnamed, and says so', () => {
+	const r = flat('', 'M', 'F');
+	assert.deepEqual(winners(r), []);
+	assert.deepEqual(r.problems, ['R1 has no M or F, so the winners are not certain. Set it on Runners']);
+});
+check('one who finished behind both winners changes nothing', () => {
+	const r = flat('M', 'F', '');
+	assert.equal(winners(r).length, 2);
+	assert.deepEqual(r.problems, []);
+});
+check('somebody ticked who never finished cannot win or hold a winner up', () => {
+	const r = S.massResult([{ name: 'DNF', mf: '', token: null }, { name: 'A', mf: 'M', token: 1 }], [{ clockSeconds: 300 }], 'mile', 'flat');
+	assert.deepEqual([winners(r), r.problems], [[['A', "Men's winner"]], []]);
 });
 check('the same mix-ups are caught as on a handicap night', () => {
 	const r = S.massResult(
