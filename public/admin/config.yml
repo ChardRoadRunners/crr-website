@@ -909,6 +909,10 @@ collections:
               - label: Label over the latest handicap
                 name: handicapLabel
                 widget: string
+              - label: Label over the latest club race
+                name: raceLabel
+                widget: string
+                hint: Shown instead when a club race is newer than the latest handicap.
               - label: Winner line
                 name: winnerLine
                 widget: string
@@ -1567,6 +1571,10 @@ collections:
                 name: handicapLineShort
                 widget: string
                 hint: For a night with no time recorded for that runner. {date} and {place}.
+              - label: Club race line
+                name: raceLine
+                widget: string
+                hint: "{race}, {date}, {place} and {time}."
               - { label: The word for winning, name: wonLabel, widget: string }
               - { label: One runner found, name: oneFound, widget: string }
               - label: Several runners found
@@ -1784,6 +1792,51 @@ collections:
                   - { label: Link to the night after, name: laterLabel, widget: string }
                   - { label: How it works heading, name: howItWorksHeading, widget: string }
 
+          # Mirrors `races` in src/content.config.ts. Added 27 Dec 2026.
+          - label: Club races
+            name: races
+            widget: object
+            hint: >-
+              Results of the club's own mass-start races, such as the Country
+              Mile. They come from the CRR Handicap sheet's Race history tab,
+              saved there by the timing page. Words in {braces} are filled in:
+              {race}, {date} and {count} (how many ran).
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: body, widget: text }
+              - { label: Not published yet, name: notPublished, widget: string }
+              - { label: No races yet, name: emptyState, widget: string }
+              - label: Race names
+                name: names
+                widget: list
+                required: false
+                summary: "{{fields.name}}"
+                hint: >-
+                  The sheet only knows a race by its distance. Add one here to
+                  give it its name. The date and distance must match the sheet,
+                  so add it after the race has been saved, not before.
+                fields:
+                  - { label: Date, name: date, widget: datetime, format: YYYY-MM-DD, date_format: DD/MM/YYYY, time_format: false }
+                  - { label: Distance, name: distance, widget: string, hint: "As in the sheet's Distance column: Mile, 1500m or 3k." }
+                  - { label: Name, name: name, widget: string }
+              - { label: Women's winner label, name: womensWinnerLabel, widget: string }
+              - { label: Men's winner label, name: mensWinnerLabel, widget: string }
+              - label: Column headings
+                name: labels
+                widget: object
+                fields:
+                  - { label: Position, name: position, widget: string }
+                  - { label: Name, name: name, widget: string }
+                  - { label: Time, name: time, widget: string }
+              - { label: Link to the latest race's page, name: latestLink, widget: string }
+              - { label: Heading over earlier races, name: earlierHeading, widget: string }
+              - { label: Race page title, name: title, widget: string }
+              - { label: Line under the title, name: strapline, widget: string }
+              - { label: Search and share description, name: description, widget: string }
+              - { label: Link back to Results, name: backLabel, widget: string }
+              - { label: Full result heading, name: fullResultHeading, widget: string }
+              - { label: Share heading, name: shareHeading, widget: string }
+
           - label: Club records
             name: records
             widget: object
@@ -1845,6 +1898,15 @@ collections:
             name: handicapTitleNoWinner
             widget: string
             hint: For a night when nobody eligible finished. {month} works here.
+
+          - label: Label on a club race result
+            name: raceLabel
+            widget: string
+
+          - label: Club race headline
+            name: raceTitle
+            widget: string
+            hint: "{race} is filled in, for example \"Country Mile results\"."
 
           - label: Number who ran
             name: ranLabel

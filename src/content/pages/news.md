@@ -8,6 +8,8 @@ seo:
 handicapLabel: Handicap result
 handicapTitle: '{winner} wins the {month} handicap'
 handicapTitleNoWinner: The {month} handicap
+raceLabel: Club race result
+raceTitle: '{race} results'
 ranLabel: '{count} ran'
 winnerLabel: Winner
 olderHeading: Older news

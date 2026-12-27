@@ -90,7 +90,7 @@ const cell = (points: number | null, i: number) =>
 				  reachable by scrolling either. Auto means a freak-long name degrades
 				  to a scroll instead of hiding a column.
 				*/}
-				<div class="scroll-region mt-4 overflow-x-auto rounded-md border border-base-300">
+				<div class="scroll-region mt-4 overflow-x-auto rounded-md border border-base-300 bg-base-100">
 					<table class="w-full border-collapse text-left text-sm sm:text-base">
 						<caption class="sr-only">
 							{table.heading} — {labels.position}, {labels.name}, {labels.racesRun} and{' '}
@@ -142,7 +142,7 @@ const cell = (points: number | null, i: number) =>
 				  reader into an unexplained scroll box.
 				*/}
 				<div
-					class="scroll-region mt-3 overflow-x-auto rounded-md border border-base-300"
+					class="scroll-region mt-3 overflow-x-auto rounded-md border border-base-300 bg-base-100"
 					role="region"
 					aria-label={`${gridRegionLabel} — ${table.heading}`}
 					tabindex="0"

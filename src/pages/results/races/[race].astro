@@ -1,0 +1,83 @@
+---
+// One club race: /results/races/2026-12-27-mile/.
+//
+// A page per race, so a result has an address of its own to share, as each
+// handicap night does. Made from the Race history tab — see
+// src/utils/club-races.ts. Nobody writes these pages.
+import type { GetStaticPaths } from 'astro';
+import { getEntry } from 'astro:content';
+
+import ClubRaceTable from '../../../components/ClubRaceTable.astro';
+import Layout from '../../../layouts/Layout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import ShareRaceReport from '../../../components/ShareRaceReport.astro';
+import { fillRace, getClubRaces, type ClubRace } from '../../../utils/club-races';
+
+export const getStaticPaths = (async () => {
+	const page = await getEntry('pages', 'results');
+	if (page?.data.page !== 'results') throw new Error('src/content/pages/results.md is missing.');
+	const words = page.data.races;
+	const results = await getClubRaces(words.names);
+	return (results?.races ?? []).map((race) => ({ params: { race: race.slug }, props: { race, words } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	race: ClubRace;
+	words: import('astro:content').CollectionEntry<'pages'>['data'] extends infer D
+		? D extends { page: 'results'; races: infer R } ? R : never
+		: never;
+}
+
+const { race, words } = Astro.props;
+const title = fillRace(words.title, race);
+const description = fillRace(words.description, race);
+const winners = [
+	{ label: words.womensWinnerLabel, runner: race.womensWinner },
+	{ label: words.mensWinnerLabel, runner: race.mensWinner },
+].flatMap(({ label, runner }) => (runner ? [{ label, runner }] : []));
+---
+
+<Layout title={title} description={description} overlayHeader>
+	<PageHeader heading={title} strapline={fillRace(words.strapline, race)} />
+
+	<div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+		<p><a class="link link-primary font-semibold" href="/results/#races">{words.backLabel}</a></p>
+
+		{
+			winners.length > 0 && (
+				<dl class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+					{winners.map(({ label, runner }) => (
+						<div class="rounded-box bg-accent p-5 text-accent-content">
+							<dt class="text-sm font-semibold tracking-wide uppercase">{label}</dt>
+							<dd class="winner-name mt-1 text-2xl font-bold">{runner.name}</dd>
+							<dd class="tabular-nums">{runner.time}</dd>
+						</div>
+					))}
+				</dl>
+			)
+		}
+
+		<section class="mt-10">
+			<h2 class="text-2xl font-bold text-primary">{words.fullResultHeading}</h2>
+			<ClubRaceTable
+				race={race}
+				labels={words.labels}
+				caption={title}
+				womensWinnerLabel={words.womensWinnerLabel}
+				mensWinnerLabel={words.mensWinnerLabel}
+			/>
+		</section>
+
+		<div class="mt-10">
+			<ShareRaceReport title={title} excerpt={description} heading={words.shareHeading} />
+		</div>
+	</div>
+</Layout>
+
+<style>
+	/* The heading face, without making it a heading. */
+	.winner-name {
+		font-family: var(--font-outfit);
+		letter-spacing: -0.02em;
+	}
+</style>

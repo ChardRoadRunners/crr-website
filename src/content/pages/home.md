@@ -67,6 +67,7 @@ couchTo5k:
 whatsOn:
   heading: What's on!
   handicapLabel: Handicap
+  raceLabel: Club race
   winnerLine: '{winner} won'
   noWinnerLine: The {month} handicap
   ranLabel: '{count} ran'

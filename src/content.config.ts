@@ -270,6 +270,8 @@ const homePage = z.object({
   whatsOn: z.object({
     heading: z.string(),
     handicapLabel: z.string(),
+    // Over the tile when a club race is newer than the latest handicap.
+    raceLabel: z.string(),
     winnerLine: z.string(),
     noWinnerLine: z.string(),
     ranLabel: z.string(),
@@ -529,6 +531,8 @@ const resultsPage = z.object({
     handicapLine: z.string(),
     // A handicap with no times recorded for that runner.
     handicapLineShort: z.string(),
+    // A club race: {race}, {date}, {place}, {time}.
+    raceLine: z.string(),
     wonLabel: z.string(),
     oneFound: z.string(),
     manyFound: z.string(),
@@ -651,6 +655,34 @@ const resultsPage = z.object({
     }),
   }),
 
+  // Club races where everyone starts together, read from the CRR Handicap
+  // sheet's Race history tab (CLUB_RACES_CSV_URL). {race}, {date} and {count}
+  // are filled in from the sheet.
+  races: z.object({
+    heading: z.string(),
+    body: z.string(),
+    // Shown while CLUB_RACES_CSV_URL is empty.
+    notPublished: z.string(),
+    emptyState: z.string(),
+    // The sheet only knows a race by its distance. A race listed here goes by
+    // its name instead. The date and distance must match the sheet's.
+    names: z
+      .array(z.object({ date: z.coerce.date(), distance: z.string().min(1), name: z.string().min(1) }))
+      .default([]),
+    womensWinnerLabel: z.string(),
+    mensWinnerLabel: z.string(),
+    labels: z.object({ position: z.string(), name: z.string(), time: z.string() }),
+    latestLink: z.string(),
+    earlierHeading: z.string(),
+    // Each race's own page, /results/races/<date>-<distance>/.
+    title: z.string(),
+    strapline: z.string(),
+    description: z.string(),
+    backLabel: z.string(),
+    fullResultHeading: z.string(),
+    shareHeading: z.string(),
+  }),
+
   // No backend yet. Says so in its own words rather than a component printing
   // "coming soon" at it.
   records: z.object({
@@ -743,6 +775,9 @@ const newsPage = z.object({
   handicapTitle: z.string(),
   // A night where nobody eligible finished.
   handicapTitleNoWinner: z.string(),
+  // A club race. {race} is its name.
+  raceLabel: z.string(),
+  raceTitle: z.string(),
   ranLabel: z.string(),
   winnerLabel: z.string(),
   // After this many items the rest are a plain list of titles.
