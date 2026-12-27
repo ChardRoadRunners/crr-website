@@ -415,6 +415,27 @@ check('saving goes to Race history and never to the handicap\'s History', () => 
 	assert.throws(() => { s.api.api_setRunning(s.pin, 'Sean Tovey', true); s.api.api_saveRace(s.pin, true); }, /already in Race history/);
 });
 
+console.log('\nA flat-out mile: the first man and the first woman win');
+check('Events says so, the page is told, and a missing M or F is asked for before a winner is named', () => {
+	const s = mileNight({ decided: 'Flat out', runners: FIELD.runners.map((r) => ({ ...r, mf: { 'Sean Tovey': 'M', 'Chris Cobb': 'F' }[r.name] })) });
+	assert.equal(s.api.api_state(s.pin).race.decided, 'flat');
+	s.api.api_startClock(s.pin, 1765224000000, false);
+	s.api.api_syncFinishes(s.pin, mileTaps.slice(0, 3), 'p');
+	['Stewart Baker', 'Sean Tovey', 'Chris Cobb'].forEach((n, i) => s.api.api_setToken(s.pin, n, i + 1));
+	assert.match(s.api.api_result(s.pin).problems[0], /Stewart Baker has no M or F/);
+	assert.throws(() => s.api.api_setMf(s.pin, 'Stewart Baker', ''), /Choose M or F/);
+	s.api.api_setMf(s.pin, 'Stewart Baker', 'M');
+	assert.equal(runner(s.api.api_state(s.pin), 'Stewart Baker').mf, 'M');
+	assert.deepEqual(s.api.api_result(s.pin).problems, []);
+	assert.equal(s.api.api_saveRace(s.pin).winner, 'Stewart Baker and Chris Cobb');
+	assert.deepEqual(s.rows('Race history').slice(1).map((r) => [r[3], r[4], r[8]]),
+		[['Stewart Baker', 'M', 'TRUE'], ['Sean Tovey', 'M', ''], ['Chris Cobb', 'F', 'TRUE'], ['Lisa Palmer', '', '']]);
+});
+check('a handicap night is not told anything about flat out or age grade', () => {
+	const s = night();
+	assert.equal(s.api.api_state(s.pin).race.decided, '');
+});
+
 console.log('\nChoosing tonight\'s race on the page');
 check('with nothing due on Events, the page is told there is no race until one is chosen', () => {
 	const s = makeSheet({ ...FIELD, events: false, version: '1.2' });

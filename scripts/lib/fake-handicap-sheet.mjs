@@ -80,7 +80,7 @@ class Sheet {
  * `runners`: [{ name, simonStart, suggested }] — suggested in seconds, or
  * omitted for nobody-knows. `history`: [{ dateIso, name, runSeconds }].
  */
-export function makeSheet({ runners, history = [], raceDateIso, raceLabel, distance = '5k', events = true, pin = '4321', version = '1.1' }) {
+export function makeSheet({ runners, history = [], raceDateIso, raceLabel, distance = '5k', decided, events = true, pin = '4321', version = '1.1' }) {
 	const book = { sheets: {}, order: [], formulas: {} };
 	const add = (name, rows, columns) => { book.sheets[name] = new Sheet(book, name, rows, columns); book.order.push(name); };
 
@@ -90,7 +90,7 @@ export function makeSheet({ runners, history = [], raceDateIso, raceLabel, dista
 		'(latest start time)', '(last run date)', '(start time that night)', 'First handicap next time?']];
 	for (const r of runners) {
 		const row = Array(16).fill('');
-		row[0] = r.name; row[2] = false; row[4] = r.simonStart ?? '';
+		row[0] = r.name; row[1] = r.mf ?? ''; row[2] = false; row[4] = r.simonStart ?? '';
 		row[7] = r.suggested === undefined ? '' : r.suggested / DAY;
 		runnerRows.push(row);
 	}
@@ -102,7 +102,7 @@ export function makeSheet({ runners, history = [], raceDateIso, raceLabel, dista
 	// Events as the real tab has it. With `events: false` the night was never
 	// added, so the sheet's own "This race" formula has nothing to offer.
 	add('Events', [['Date', 'Distance', 'How it is decided', 'Label'],
-		...(events ? [[new Date(`${raceDateIso}T12:00:00Z`), distance, distance === '5k' ? 'Handicap' : 'Age grade', raceLabel]] : [])], 4);
+		...(events ? [[new Date(`${raceDateIso}T12:00:00Z`), distance, decided ?? (distance === '5k' ? 'Handicap' : 'Age grade'), raceLabel]] : [])], 4);
 	add('Settings', [['Setting', 'Value', 'Notes'], ['This race (date)', events ? new Date(`${raceDateIso}T12:00:00Z`) : '', ''], ['This race', events ? raceLabel : '', ''],
 		['Step', 15, ''], ['Off night', 60, ''], ['Timing page PIN', pin, ''], ['Clock started at', '', ''], ['Timing page link', '', '']], 3);
 
@@ -148,7 +148,7 @@ export function makeSheet({ runners, history = [], raceDateIso, raceLabel, dista
 	};
 
 	const source = `${readFileSync(here('scoring.gs'), 'utf8')}\n${readFileSync(here('setup.gs'), 'utf8')}`;
-	const names = ['api_setRace', 'api_time', 'api_clock', 'upgradeLayout13_', 'api_state', 'api_setRunning', 'api_setFirstTime', 'api_addLate', 'api_addRunner', 'api_setStartTime',
+	const names = ['api_setRace', 'api_time', 'api_clock', 'upgradeLayout13_', 'api_state', 'api_setRunning', 'api_setMf', 'api_setFirstTime', 'api_addLate', 'api_addRunner', 'api_setStartTime',
 		'api_startClock', 'api_resetClock', 'api_syncFinishes', 'api_setToken', 'api_result', 'api_saveRace', 'upgradeLayout_'];
 	const api = new Function('SpreadsheetApp', 'LockService', 'Utilities', `${source}\nreturn { ${names.join(', ')} };`)(
 		SpreadsheetApp, LockService, Utilities);

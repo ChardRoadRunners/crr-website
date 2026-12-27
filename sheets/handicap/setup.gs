@@ -26,6 +26,10 @@
  *   OLD code until the deployment is moved on: Deploy > Manage deployments >
  *   the pencil > Version: New version > Deploy. The link itself stays the same.
  *
+ * VERSION 1.4 (December 2026) is what the Country Mile taught on 27 December: a
+ * phone keeps its runner list up to date, and the Events tab says how a race is
+ * decided. It needs nothing new on the sheet.
+ *
  * VERSION 1.3 (November 2026) adds the races that are not handicaps (the mile,
  * 1500m and 3k: everyone starts together) and timing with a phone at each end.
  * See "THE RACE BEING TIMED" and "TWO PHONES" below, and upgradeLayout13_ for
@@ -167,7 +171,7 @@ function settings_() {
 
   var date = values[SET.raceDate - 1] instanceof Date ? values[SET.raceDate - 1] : null;
   var label = display[SET.raceLabel - 1];
-  var type = date ? eventType_(iso(date), tz) : 'handicap';
+  var type = date ? raceTypeFromText(event_(iso(date), tz).distance) : 'handicap';
 
   // The timing page's own choice, if it was made today or yesterday.
   var chosen = String(display[SET.raceType - 1] || '').trim();
@@ -187,6 +191,8 @@ function settings_() {
     raceLabel: label,
     raceType: type,
     raceKind: RACE_TYPES[type].kind,
+    // Read for a race chosen on the page too, in case Events has that day.
+    decided: date && RACE_TYPES[type].kind === 'mass' ? decidedFromText(event_(iso(date), tz).decided) : '',
     step: Number(values[SET.step - 1]) || START_STEP_SECONDS,
     pin: String(display[SET.pin - 1] || '').trim(),
     clockStartMs: Number(values[SET.clockStart - 1]) || null,
@@ -195,18 +201,19 @@ function settings_() {
   };
 }
 
-/** Which race the Events tab says a date is, from its Distance column. */
-function eventType_(raceIso, tz) {
+/** What the Events tab says about a date: its Distance and How it is decided columns. */
+function event_(raceIso, tz) {
+  var none = { distance: '', decided: '' };
   var sh = sheet_(TAB.events);
   var last = sh.getLastRow();
-  if (last < 2) return 'handicap';
-  var rows = sh.getRange(2, 1, last - 1, 2).getValues();
+  if (last < 2) return none;
+  var rows = sh.getRange(2, 1, last - 1, 3).getValues();
   for (var i = 0; i < rows.length; i += 1) {
     if (rows[i][0] instanceof Date && Utilities.formatDate(rows[i][0], tz, 'yyyy-MM-dd') === raceIso) {
-      return raceTypeFromText(rows[i][1]);
+      return { distance: rows[i][1], decided: rows[i][2] };
     }
   }
-  return 'handicap';
+  return none;
 }
 
 function checkPin_(pin) {
@@ -305,7 +312,7 @@ function result_(s, runners) {
   if (s.raceKind === 'mass') {
     var starters = runners.filter(function (r) { return r.running; })
       .map(function (r) { return { name: r.name, mf: r.mf, token: r.token }; });
-    return massResult(starters, finishes_(), s.raceType);
+    return massResult(starters, finishes_(), s.raceType, s.decided);
   }
   return raceResult(starters_(runners, s.step), finishes_(), { firstGroupStartSeconds: s.firstGroupStartSeconds });
 }
@@ -313,7 +320,7 @@ function result_(s, runners) {
 function raceForPage_(s) {
   return {
     iso: s.raceIso, label: s.raceLabel, type: s.raceType, kind: s.raceKind,
-    typeLabel: RACE_TYPES[s.raceType].label,
+    typeLabel: RACE_TYPES[s.raceType].label, decided: s.decided,
   };
 }
 
@@ -351,7 +358,7 @@ function api_state(pin) {
     finishes: taps_().map(function (f) { return { id: f.id, clockSeconds: f.clockSeconds, removed: f.removed }; }),
     runners: runners.map(function (r) {
       return {
-        name: r.name, running: r.running, token: r.token, startSeconds: r.startSeconds,
+        name: r.name, mf: r.mf, running: r.running, token: r.token, startSeconds: r.startSeconds,
         firstHandicap: r.firstHandicap, noData: r.noData, guest: r.guest,
       };
     }),
@@ -425,6 +432,18 @@ function api_setRunning(pin, name, running) {
     var sh = sheet_(TAB.runners);
     sh.getRange(r.row, COL.running).setValue(running === true);
     if (running !== true) sh.getRange(r.row, COL.token).clearContent();
+    return true;
+  });
+}
+
+/** M or F, asked for on the page when a race has a men's and a women's winner. */
+function api_setMf(pin, name, mf) {
+  checkPin_(pin);
+  var sex = sexFromText(mf);
+  if (!sex) throw new Error('Choose M or F');
+  return withLock_(function () {
+    var r = findRunner_(name);
+    sheet_(TAB.runners).getRange(r.row, COL.mf).setValue(sex);
     return true;
   });
 }
@@ -741,7 +760,8 @@ function saveMassRace_(s, acceptProblems) {
   clearChosenRace_();
   SpreadsheetApp.flush();
 
-  return { saved: rows.length, label: s.raceLabel, winner: '', problems: result.problems };
+  var winners = result.rows.filter(function (r) { return r.winner; }).map(function (r) { return r.name; });
+  return { saved: rows.length, label: s.raceLabel, winner: winners.join(' and '), problems: result.problems };
 }
 
 /**

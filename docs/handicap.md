@@ -64,7 +64,7 @@ runs again, so the new run drives the next suggestion. Simon's note is for a sho
 | Runner form | — | Pick a runner: every handicap, a chart of start vs run time, the suggestion |
 | History | the script | One row per starter per handicap. Everything reads from it |
 | **Results** | worked out | **The tab the website reads.** Placed runners and winners from History, newest first |
-| Events | committee | Race nights: Date, Distance, How it is decided, Label (worked out) |
+| Events | committee | Race nights: Date, Distance, How it is decided (`Handicap`, `Flat out` or `Age grade`: the timing page reads it), Label (worked out) |
 | Timing | the timing page | One row per finish: position, clock time. A finish taken back with Undo stays, below the others, with `Removed` for its position |
 | Timing archive | the script | Every tap of every saved night: who held each position, the positions nobody claimed, the taps taken back. Nothing reads it; it is the record |
 | Settings | committee | This race (worked out), 15 s step, off-night threshold, **timing page PIN**, clock start, first group when the clock started |
@@ -110,12 +110,24 @@ slower, or unticking the slowest, after the clock has started moves every go-at 
 run time. The page allows it (sometimes that is the correction needed) but the sheet notes who the
 first group was when the clock started, and the result says so if it has changed.
 
+## Version 1.4 — what the Country Mile changed
+
+The first race on 1.3 with real phones: the Country Mile, 27 December 2026, 20 finishers, all saved.
+
+| What happened on the day | What changed |
+|---|---|
+| The finish phone had nobody under "Running tonight" in its token boxes for several minutes: a phone read the runner list once, when its page opened, and these runners were ticked later on the other phone | The list is fetched again whenever Runners, Start or Tokens is opened, and every ten seconds while Tokens is showing. If the signal is down, Tokens says so and keeps trying |
+| The page said the race was decided on age grade and named no winner. It was flat out | **How it is decided** on Events now says. `Flat out`: the first man and the first woman across the line win, on the page and in Race history. `Age grade`: as before, no winner is named. Anything else: no winner is named, and the page asks for it to be filled in |
+| Two runners added on the day had no M or F, so a women's or men's winner could not be certain | In a flat-out race, a ticked runner with no M or F gets **M** and **F** buttons on the Runners tab. If one is still missing and it matters, the result lists it and withholds the winner it could change |
+
+**Putting 1.4 on the sheet:** as for 1.3. Nothing on the sheet's layout changes.
+
 ## Version 1.3 — the other races, and a phone at each end
 
-**Built 15 November 2026. Not on the sheet until someone pastes it in** (steps below).
+**Built 15 November 2026, on the sheet since 26 December 2026.**
 
-The club's mile, 1500m and 3k are not handicaps: everyone starts together and the result is
-decided on age grade. The mile and 1500m also start in one place and finish in another.
+The club's mile, 1500m and 3k are not handicaps: everyone starts together. (1.3 took them all to
+be decided on age grade; 1.4 corrected that.) The mile and 1500m also start in one place and finish in another.
 
 ### What it adds
 
@@ -145,8 +157,8 @@ decided on age grade. The mile and 1500m also start in one place and finish in a
 
 ### Not in 1.3
 
-**Age grading.** The result lists finishing order and times, says plainly that the race is
-decided on age grade, and names no winner. Agreed on 15 November 2026, still to build: ages in
+**Age grading.** For an age-graded race the result lists finishing order and times and names no
+winner. Agreed on 15 November 2026, still to build: ages in
 whole years pushed from the membership list to this sheet (dates of birth stay where they are);
 a men's and a women's winner; grades shown on the night. Waiting on which tables Simon uses.
 

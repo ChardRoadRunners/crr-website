@@ -32,8 +32,9 @@
  * 3k are not handicaps: everybody starts together on the gun, a runner's time
  * is simply the clock when they finish, and none of the rules above about
  * start times, go-at times, first-timers or guests apply. RACE_TYPES says
- * which is which, and massResult() is their result. They are decided on age
- * grade, which is not worked out here yet.
+ * which is which, and massResult() is their result. How each is decided comes
+ * from the Events tab (version 1.4): flat out, where the first man and the first
+ * woman across the line win, or on age grade, which is not worked out here yet.
  *
  * BLANKS. "No start time", "no token" and so on are null in here. By the time
  * they reach the phone they may be undefined instead (see timing.html), so
@@ -86,6 +87,30 @@ function raceTypeFromText(text) {
   if (/^1500m?$|^1\.5km?$/.test(t)) return 'm1500';
   if (/^3km?$|^3000m?$/.test(t)) return 'k3';
   return 'handicap';
+}
+
+/**
+ * How a race where everyone starts together is decided, from the Events tab's
+ * "How it is decided" column. People type it, so this is forgiving.
+ *
+ *   'flat'  "Flat out", "First across the line": first man and first woman win.
+ *   'age'   "Age grade", "Age graded": not worked out here, so no winner is named.
+ *   ''      blank or anything else. NOT a guess at either: on 27 Dec 2026 the
+ *           page assumed every mile was age graded, and the Country Mile isn't.
+ */
+function decidedFromText(text) {
+  var t = String(text === null || text === undefined ? '' : text).trim().toLowerCase();
+  if (/\bage\b|age-?grad/.test(t)) return 'age';
+  if (/\bflat\b|first|across the line/.test(t)) return 'flat';
+  return '';
+}
+
+/** 'M', 'F' or '' from the Runners tab's M or F column. */
+function sexFromText(text) {
+  var t = String(text === null || text === undefined ? '' : text).trim().toLowerCase();
+  if (/^(m|male|man)$/.test(t)) return 'M';
+  if (/^(f|female|woman|w)$/.test(t)) return 'F';
+  return '';
 }
 
 /** True for "nothing here": null, undefined or an empty cell. */
@@ -364,11 +389,12 @@ function raceResult(starters, finishes, opts) {
  *
  * Returns { rows, problems }, shaped like raceResult's so the timing page and
  * the saving code can treat the two alike. Positions are finishing order.
- * ageGrade is null on every row and nobody is marked the winner: these races
- * are decided on age grade, men and women separately, and that is not worked
- * out here yet. Until it is, this is honest about not knowing who won.
+ * `decided`: from decidedFromText. For 'flat' the first man and the first woman
+ *   across the line are winners. For 'age', or when nobody has said, no winner
+ *   is marked: age grade is not worked out here yet (ageGrade is always null),
+ *   and this is honest about not knowing who won.
  */
-function massResult(starters, finishes, type) {
+function massResult(starters, finishes, type, decided) {
   var race = RACE_TYPES[type] || RACE_TYPES.mile;
   var tooQuick = race.metres / 1000 * FASTEST_PLAUSIBLE_SECONDS_PER_KM;
   var clock = finishes
@@ -427,5 +453,24 @@ function massResult(starters, finishes, type) {
     if (b.position === null) return -1;
     return a.position - b.position;
   });
+
+  if (decided === 'flat') {
+    // A finisher with no M or F could be the first man or the first woman, so
+    // a winner behind them is not certain. Say so rather than guess.
+    var finishers = rows.filter(function (r) { return r.clockSeconds !== null; });
+    var unsure = {};
+    [['M', "Men's winner"], ['F', "Women's winner"]].forEach(function (sex) {
+      var first = finishers.filter(function (r) { return sexFromText(r.mf) === sex[0]; })[0];
+      var ahead = finishers.filter(function (r) { return !sexFromText(r.mf) && (!first || r.position <= first.position); });
+      ahead.forEach(function (r) { unsure[r.name] = true; });
+      if (!first || ahead.length) return;
+      finishers.forEach(function (r) {
+        if (r.position === first.position && sexFromText(r.mf) === sex[0]) { r.winner = true; r.note = sex[1]; }
+      });
+    });
+    Object.keys(unsure).forEach(function (name) {
+      problems.push(name + ' has no M or F, so the winners are not certain. Set it on Runners');
+    });
+  }
   return { rows: rows, problems: problems };
 }
