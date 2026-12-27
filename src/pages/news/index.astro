@@ -14,6 +14,7 @@ import FeedCard from '../../components/FeedCard.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import { fillRace } from '../../utils/club-races';
 import { fillNight } from '../../utils/handicap-results';
 import { getFeed, type FeedItem } from '../../utils/news';
 
@@ -30,7 +31,9 @@ const [recent, older] = [feed.slice(0, IN_FULL), feed.slice(IN_FULL)];
 const titleOf = (item: FeedItem) =>
 	item.kind === 'handicap'
 		? fillNight(item.night.winner ? words.handicapTitle : words.handicapTitleNoWinner, item.night)
-		: item.post.data.title;
+		: item.kind === 'race'
+			? fillRace(words.raceTitle, item.race)
+			: item.post.data.title;
 ---
 
 <Layout title={words.hero.heading} description={words.seo.description} overlayHeader>
@@ -62,7 +65,7 @@ const titleOf = (item: FeedItem) =>
 									{titleOf(item)}
 								</a>
 								<span class="block text-sm text-base-content/80">
-									{item.kind === 'handicap' ? words.handicapLabel : item.post.data.category} ·{' '}
+									{item.kind === 'handicap' ? words.handicapLabel : item.kind === 'race' ? words.raceLabel : item.post.data.category} ·{' '}
 									<FormattedDate
 										date={item.date}
 										approximate={item.kind === 'report' && item.post.data.dateApproximate}

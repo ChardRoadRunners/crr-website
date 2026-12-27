@@ -15,6 +15,7 @@
  * that gets fixed.
  */
 import type { Standings } from './championship';
+import { raceHref, type ClubRaces } from './club-races';
 import { formatDate, ordinal } from './date';
 import type { HandicapResults } from './handicap-results';
 
@@ -38,6 +39,7 @@ export interface SearchWords {
 	races: { one: string; other: string };
 	handicapLine: string;
 	handicapLineShort: string;
+	raceLine: string;
 	wonLabel: string;
 }
 
@@ -62,6 +64,7 @@ const counted = (forms: { one: string; other: string }, n: number) =>
 export function buildRunnerIndex(
 	standings: Standings | null,
 	handicap: HandicapResults | null,
+	clubRaces: ClubRaces | null,
 	words: SearchWords,
 ): Runner[] {
 	const runners = new Map<string, Runner>();
@@ -103,6 +106,21 @@ export function buildRunnerIndex(
 						? fill(words.handicapLine, { date, place, run: runner.runTime, start: runner.startTime })
 						: fill(words.handicapLineShort, { date, place }),
 				href: `/results/handicap/${night.dateIso}/`,
+			});
+		}
+	}
+
+	for (const race of clubRaces?.races ?? []) {
+		for (const runner of race.finishers) {
+			if (runner.position === null || runner.time === null) continue;
+			add(runner.name, {
+				text: fill(words.raceLine, {
+					race: race.name,
+					date: formatDate(race.date),
+					place: ordinal(runner.position),
+					time: runner.time,
+				}),
+				href: raceHref(race),
 			});
 		}
 	}

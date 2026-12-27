@@ -65,9 +65,10 @@ npm run dev          # localhost:4321
 | `npm run check:calendar` | The club calendar rules: time zones, repeats, cancellations |
 | `npm run check:championship` | Reading the championship sheet, and everything that should stop the build |
 | `npm run check:handicap-results` | The same for the handicap results sheet |
+| `npm run check:club-races` | The same for the club races (the mile, 1500m, 3k) |
 | `npm run check:handicap` | The handicap rules in `sheets/handicap/`. **Not part of the build**: run it before pasting those files into the sheet |
 
-`npm run build` runs the first five checks and **fails the build** if one
+`npm run build` runs the first six checks and **fails the build** if one
 breaks. That is deliberate — see [The two schemas](#the-two-schemas).
 
 **The build needs the internet.** It downloads the two fonts and reads the two

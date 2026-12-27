@@ -299,12 +299,12 @@ appears on the site at the next nightly rebuild.
 
 ---
 
-## Handicap and records
+## Club records
 
-Neither has a backend yet. Both sections say so in their own words, from
+No backend yet. The section says so in its own words, from
 `src/content/pages/results.md`.
 
-When they get one, `src/utils/sheet.ts` is the part worth reusing — it reads
+When it gets one, `src/utils/sheet.ts` is the part worth reusing — it reads
 any published tab as CSV, with the retries and the failure messages already
 written. The championship-specific shaping is all in `championship.ts`.
 
@@ -335,6 +335,7 @@ and saving a race writes it to that sheet's History tab. See docs/handicap.md.
 | Tab | The website |
 |---|---|
 | **Results** | **reads this one** |
+| **Race history** | **reads this one too**, for the club races: see below |
 | everything else (Runners, History, Timing, Settings with the PIN…) | ignores |
 
 **Results** is the public slice of History, worked out by a formula: one row
@@ -352,8 +353,8 @@ on it.
 2. First dropdown: **Results**, *not* "Entire document" — the Settings tab has
    the timing page PIN on it.
 3. Second dropdown: **Comma-separated values (.csv)**.
-4. Open **Published content & settings** and set it to **Results** too. See
-   the note under *Publishing the Standings tab*: this is the setting that
+4. Open **Published content & settings** and tick **Results** and **Race
+   history**, and nothing else. See the note under *Publishing the Standings tab*: this is the setting that
    keeps the other tabs private.
 5. Leave **Automatically republish when changes are made** ticked.
    **Publish**, copy the address.
@@ -393,6 +394,48 @@ text into an image, and is a separate piece of work.
 
 ---
 
+## Club races: the mile, 1500m and 3k
+
+Races where everyone starts together, such as the Country Mile. The timing page
+saves them to CRR Handicap's **Race history** tab, one row per runner, and the
+website reads that tab directly. First used for the Country Mile on 27 December
+2026.
+
+**Its address** is `CLUB_RACES_CSV_URL` in `src/consts.ts`: the handicap's
+address with the Race history tab's own number. It only works while Race history
+is ticked in the sheet: **File → Share → Publish to web → Published content &
+settings**, with **Results** and **Race history** ticked and nothing else.
+Untick it and every build fails, which is deliberate.
+
+Publishing makes the whole tab readable by anyone with the address, including
+the columns the site doesn't show (M or F, age grade, clock time, and the
+timing page's own notes). Don't type anything private into its Note column.
+
+**What the site shows**
+
+- The Results page's Club Races section: the latest race in full, earlier ones
+  as links.
+- A page for each race, `/results/races/<date>-<distance>/`, made by
+  `src/pages/results/races/[race].astro`.
+- News, among everything else, and the homepage's result tile when the race is
+  newer than the latest handicap.
+- Find your name.
+
+**Winners** are whoever the Winner column says, one man and one woman. The site
+never works them out. A race with nobody marked shows as a finishing order.
+
+**Giving a race its name.** The sheet only knows "Mile". To call it Country
+Mile, add its date, distance and name to **Race names** under Club races on the
+Results page in the CMS, *after* the race is saved in the sheet. A name that
+matches no race fails the build.
+
+Read by `src/utils/club-races.ts`, pinned by `scripts/check-club-races.mjs`
+(`npm run check:club-races`). What fails the build: a missing column, a date it
+can't read, a position that isn't a whole number, two runners in one position,
+two winners of the same sex, a winner with no M or F.
+
+---
+
 ## Where results show up besides this page
 
 Decided with the club on 28 October 2026, after the "results and news"
@@ -400,11 +443,11 @@ sketches went round: results should not live only two taps deep.
 
 | Where | What | Made by |
 |---|---|---|
-| **Homepage**, "What's on!", straight under the hero | The latest handicap (winner, top three, link to the night), the championship leaders and how many races have been run, what is coming up, the latest posts | `src/components/WhatsOn.astro` |
-| **News page**, `/news/` (footer link "Club news") | Every handicap night among the race reports and club news, newest first | `src/pages/news/index.astro`, merged by `src/utils/news.ts` |
-| **Results page** | Section links, **Find your name**, then the handicap, the championship and records, newest first | `src/pages/results.astro` |
+| **Homepage**, "What's on!", straight under the hero | The latest handicap (winner, top three, link to the night) or a newer club race, the championship leaders and how many races have been run, what is coming up, the latest posts | `src/components/WhatsOn.astro` |
+| **News page**, `/news/` (footer link "Club news") | Every handicap night and club race among the race reports and club news, newest first | `src/pages/news/index.astro`, merged by `src/utils/news.ts` |
+| **Results page** | Section links, **Find your name**, then the handicap, club races, the championship and records, newest first | `src/pages/results.astro` |
 
-All three read the same two published tabs as everything above, so nothing new
+All three read the same three published tabs as everything above, so nothing new
 needs publishing and a correction in a sheet reaches all of them at the next
 rebuild. Every word around the numbers is in `src/content/pages/` (`home.md`,
 `news.md`, `results.md`), editable in the CMS.

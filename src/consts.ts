@@ -128,14 +128,25 @@ export const CHAMPIONSHIP_SEASON = '2026';
  * Switched on 28 Oct 2026. To set it up again (a new sheet, say): in the CRR
  * Handicap sheet, File > Share > Publish to web, choose the **Results** tab and
  * **Comma-separated values (.csv)**, set **Published content & settings** to
- * Results as well, then paste the address here. Publish that tab and nothing
- * else.
+ * Results and Race history (see CLUB_RACES_CSV_URL below), then paste the
+ * address here. Publish those two tabs and nothing else.
  *
  * Empty, the handicap section says it is not published yet. With an address,
  * anything that goes wrong with it fails the build, for the same reason as the
  * championship above.
  */
 export const HANDICAP_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREOKUftjpqek53TfF5F0YufusECV5zVBanPOsa8FleBVD6fOCg-JKtiTH140ElyVa_IahREU4wX3SZ/pub?gid=2&single=true&output=csv';
+
+/**
+ * Club races where everyone starts together (the mile, 1500m, 3k), published
+ * from the same sheet's **Race history** tab. The timing page saves them there.
+ *
+ * The address is the handicap's with this tab's own number (gid). It works once
+ * Race history is ticked under Publish to web > **Published content & settings**,
+ * beside Results. Tick those two and nothing else: the timing page's PIN is on
+ * another tab. See docs/results.md.
+ */
+export const CLUB_RACES_CSV_URL = HANDICAP_CSV_URL.replace('gid=2&', 'gid=1410198969&');
 
 /**
  * Automatic Facebook and Instagram posts: the first day a post can go out.
