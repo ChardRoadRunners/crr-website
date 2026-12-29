@@ -7,8 +7,8 @@ distances:
   - value: 10
     unit: km
 status: active
-date: 2027-04-18
-dateConfirmed: false
+date: 2027-04-11
+dateConfirmed: true
 clubRace: false
 championshipYear: 2027
 ---
