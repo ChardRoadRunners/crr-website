@@ -32,6 +32,8 @@ championship:
     Club members can compete in a series of races throughout the year. Bonus points awarded for extra effort. 
 
     Don’t forget to submit your own result on the championship form after every race — no form, no points!!
+
+    The [2027 races and rules](/championship) have their own page.
   progress: '{run} of {total} races run.'
   stillToCome: 'Still to come: {races}.'
   cancelled:

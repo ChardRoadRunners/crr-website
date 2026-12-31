@@ -17,7 +17,8 @@ Seven, all in `src/content/`:
   not a report on a race. Added 28 October 2026. See *news frontmatter* below.
 - **`races`** — the two club-hosted races.
 - **`pages`** — copy for one-off pages (`home.md`, `join-us.md`, `pub-runs.md`,
-  `calendar.md`, `contact.md`, `results.md`, `news.md`, `our-races.md`), plus
+  `calendar.md`, `contact.md`, `results.md`, `news.md`, `our-races.md`,
+  `championship.md`), plus
   `social.md`, which is not a page: the hashtags and cut-off lines for the
   automatic Facebook and Instagram posts (`docs/social-posting.md`).
   A discriminated union: each entry is its own shape, picked by the `page`
@@ -26,7 +27,10 @@ Seven, all in `src/content/`:
   all do, and their empty-state copy is the page, not a fallback. `results.md`
   is the furthest along that line: the championship standings are read from a
   published Google Sheet at build time and no points are worked out in this
-  repository at all. See `docs/results.md`.
+  repository at all. See `docs/results.md`. `championship.md` holds the rules
+  in words and the Yeovilton series dates; its races are the diary entries
+  whose `championshipYear` matches its `season`. A race with several distances
+  shows the first one listed, so put the championship distance first.
 - **`legal`** — welfare, inclusion, privacy, and the rules and constitution. One
   shared shape, and the only collection whose Markdown body is rendered as the
   page. Routed by `src/pages/[legal].astro`, so a new file gets a route on its

@@ -1963,6 +1963,143 @@ collections:
             name: newsCutLine
             widget: string
 
+      # The championship page, /championship. Mirrors championshipPage in
+      # src/content.config.ts. Which races count is set in the race diary.
+      - name: championship
+        label: Championship page
+        file: src/content/pages/championship.md
+        fields:
+          - { name: page, widget: hidden, default: championship }
+
+          - label: Season
+            name: season
+            widget: number
+            value_type: int
+            hint: >-
+              The championship year. The page lists every race in the race
+              diary with this championship year. {season} in the wording below
+              is filled in from it, and {events} is the number of events. Keep
+              the braces.
+
+          - label: Top of the page
+            name: hero
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Strapline, name: strapline, widget: text }
+
+          - label: Search and sharing
+            name: seo
+            widget: object
+            fields:
+              - label: Description
+                name: description
+                widget: text
+                hint: What Google shows under the page title.
+
+          - label: How it works
+            name: overview
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: body, widget: markdown }
+              - label: Key facts
+                name: facts
+                widget: list
+                label_singular: Fact
+                summary: "{{fields.value}} {{fields.label}}"
+                fields:
+                  - { label: Big text, name: value, widget: string }
+                  - { label: Small text, name: label, widget: string }
+              - { label: What's new heading, name: changesHeading, widget: string }
+              - label: What's new
+                name: changes
+                widget: list
+                required: false
+                hint: One change per line. Remove them all to hide the box.
+                field: { label: Change, name: change, widget: string }
+
+          - label: The races
+            name: races
+            widget: object
+            hint: >-
+              Only the wording. To add, remove or date a race, edit it in the
+              Championship section or the Race diary.
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: intro, widget: markdown }
+              - { label: When the date is not confirmed, name: toBeConfirmed, widget: string }
+              - { label: Same in the small date box, name: tbcShort, widget: string }
+              - { label: Note on a parkrun, name: parkrunNote, widget: string }
+              - { label: Entry link wording, name: entryLabel, widget: string }
+              - { label: If no races are chosen, name: emptyState, widget: string }
+
+          - label: Yeovilton Summer Series
+            name: series
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: body, widget: markdown }
+              - label: Dates
+                name: dates
+                widget: list
+                required: false
+                hint: Remove them all if the series is not in the championship.
+                field:
+                  label: Date
+                  name: date
+                  widget: datetime
+                  format: YYYY-MM-DD
+                  time_format: false
+
+          - label: The rules
+            name: rules
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - label: Rules
+                name: sections
+                widget: list
+                label_singular: Rule
+                summary: "{{fields.heading}}"
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Wording, name: body, widget: markdown }
+
+          - label: Bonus points
+            name: bonus
+            widget: object
+            hint: >-
+              This is only the wording. Changing a number here does not change
+              the scoring, which is on the sheet's Settings tab.
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: intro, widget: markdown }
+              - label: Column headings
+                name: labels
+                widget: object
+                fields:
+                  - { label: What for, name: what, widget: string }
+                  - { label: Points, name: points, widget: string }
+                  - { label: Limit, name: limit, widget: string }
+              - label: Bonuses
+                name: items
+                widget: list
+                label_singular: Bonus
+                summary: "{{fields.what}}"
+                fields:
+                  - { label: What for, name: what, widget: string }
+                  - { label: Points, name: points, widget: number, value_type: int }
+                  - { label: Limit, name: limit, widget: string }
+              - { label: Note underneath, name: note, widget: markdown }
+
+          - label: Link to the standings
+            name: standings
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Wording, name: body, widget: markdown }
+
       # The Our Races page, /our-races. Mirrors ourRacesPage in
       # src/content.config.ts. The races themselves are under "Our races".
       - name: our-races
