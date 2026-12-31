@@ -1,0 +1,212 @@
+---
+// The club championship: which races count this season, and how the points
+// work. The standings stay on /results — "what do I run" and "how am I doing"
+// are different questions, the same split as the race diary and the results.
+//
+// The races come from the race diary, by championship year, so there is no
+// second list to keep in step. The diary's one rule holds here too: only a
+// confirmed date shows a day. Solid box against dashed, and the words say it
+// as well, so it never rests on colour.
+import { getCollection, getEntry } from 'astro:content';
+
+import Band from '../components/Band.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RichText from '../components/RichText.astro';
+import { formatDistance } from '../utils/distance';
+import { describeTiming, isRunning, monthName, seasonDate } from '../utils/race-diary';
+
+const page = await getEntry('pages', 'championship');
+if (page?.data.page !== 'championship') {
+	throw new Error('src/content/pages/championship.md is missing or is not the championship page.');
+}
+const { season, hero, seo, overview, races, series, rules, bonus, standings } = page.data;
+
+const entries = (
+	await getCollection(
+		'calendar-events',
+		({ data }) => data.championshipYear === season && isRunning(data),
+	)
+)
+	.map(({ id, data }) => {
+		const when = seasonDate(data, season);
+		// Dropping it would leave a championship race off the list unnoticed.
+		if (!when) throw new Error(`${id} is in the ${season} championship but has no date or usual timing.`);
+		return { data, ...when };
+	})
+	.sort((a, b) => a.date.getTime() - b.date.getTime());
+
+const events = entries.length + (series.dates.length > 0 ? 1 : 0);
+const fill = (text: string) =>
+	text.replaceAll('{season}', String(season)).replaceAll('{events}', String(events));
+
+const shortMonth = (date: Date) => monthName(date.getUTCMonth() + 1).slice(0, 3);
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+---
+
+<Layout title={fill(hero.heading)} description={fill(seo.description)} overlayHeader>
+	<PageHeader heading={fill(hero.heading)} strapline={fill(hero.strapline)} />
+
+	<Band tone="white">
+		<section id="how-it-works" class="scroll-mt-20">
+			<h2 class="text-3xl font-bold text-primary">{fill(overview.heading)}</h2>
+			<RichText text={fill(overview.body)} class="mt-3 text-base-content/80" />
+
+			<ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+				{
+					overview.facts.map((fact) => (
+						<li class="rounded-box bg-base-200 p-4">
+							<span class="block font-(family-name:--font-outfit) text-2xl font-bold tracking-tight text-primary">
+								{fill(fact.value)}
+							</span>
+							<span class="mt-1 block text-sm text-base-content/80">{fill(fact.label)}</span>
+						</li>
+					))
+				}
+			</ul>
+
+			{
+				overview.changes.length > 0 && (
+					<div class="mt-8">
+						<h3 class="text-xl font-semibold text-primary">{fill(overview.changesHeading)}</h3>
+						<ul class="mt-3 list-disc space-y-1 pl-5 text-base-content/80">
+							{overview.changes.map((change) => (
+								<li>{fill(change)}</li>
+							))}
+						</ul>
+					</div>
+				)
+			}
+		</section>
+	</Band>
+
+	<Band tone="pale">
+		<section id="races" class="scroll-mt-20">
+			<h2 class="text-3xl font-bold text-primary">{fill(races.heading)}</h2>
+
+			{
+				entries.length === 0 ? (
+					<p class="mt-3 text-base-content/80">{fill(races.emptyState)}</p>
+				) : (
+					<>
+						<RichText text={fill(races.intro)} class="mt-3 text-base-content/80" />
+						<ol class="mt-6 divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+							{entries.map(({ data, date, exact }) => (
+								<li class="flex gap-4 p-4">
+									{/* The same date again in words beside it, so this is
+									    hidden from screen readers rather than read twice. */}
+									<div
+										aria-hidden="true"
+										class:list={[
+											'flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-md border-2 border-primary leading-tight',
+											exact ? 'bg-primary text-chalk' : 'border-dashed text-primary',
+										]}
+									>
+										<span
+											class:list={[
+												'font-(family-name:--font-outfit) font-bold',
+												exact ? 'text-2xl' : 'text-base',
+											]}
+										>
+											{exact ? date.getUTCDate() : races.tbcShort}
+										</span>
+										<span class="text-sm font-semibold">{shortMonth(date)}</span>
+									</div>
+									<div class="min-w-0">
+										<h3 class="text-lg leading-snug font-bold text-primary">{data.name}</h3>
+										<p class="mb-0 text-base-content/80">
+											{exact ? (
+												<FormattedDate date={date} />
+											) : (
+												<>
+													<strong>{races.toBeConfirmed}.</strong> {sentence(describeTiming(data))}
+												</>
+											)}
+										</p>
+										<p class="mt-0.5 mb-0 flex flex-wrap gap-x-4 text-base text-base-content/80">
+											{data.distances[0] && <span>{formatDistance(data.distances[0])}</span>}
+											{/parkrun/i.test(data.name) && <span>{races.parkrunNote}</span>}
+											{data.entryUrl && (
+												<a class="link link-primary" href={data.entryUrl} target="_blank" rel="noopener">
+													{races.entryLabel}
+													<span class="sr-only">: {data.name}</span>
+												</a>
+											)}
+										</p>
+									</div>
+								</li>
+							))}
+						</ol>
+					</>
+				)
+			}
+
+			{
+				series.dates.length > 0 && (
+					<div class="mt-6 rounded-box border border-base-300 bg-base-100 p-4 sm:p-6">
+						<h3 class="text-xl font-bold text-primary">{fill(series.heading)}</h3>
+						<RichText text={fill(series.body)} class="mt-2 text-base-content/80" />
+						<ul class="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+							{series.dates.map((date) => (
+								<li class="border-l-3 border-primary pl-3">
+									<FormattedDate date={date} />
+								</li>
+							))}
+						</ul>
+					</div>
+				)
+			}
+		</section>
+	</Band>
+
+	<Band tone="white">
+		<section id="rules" class="scroll-mt-20">
+			<h2 class="text-3xl font-bold text-primary">{fill(rules.heading)}</h2>
+			{
+				rules.sections.map((rule) => (
+					<div class="mt-6">
+						<h3 class="text-xl font-semibold text-primary">{fill(rule.heading)}</h3>
+						<RichText text={fill(rule.body)} class="mt-2 text-base-content/80" />
+					</div>
+				))
+			}
+
+			<div id="bonus-points" class="mt-10 scroll-mt-20">
+				<h3 class="text-xl font-semibold text-primary">{fill(bonus.heading)}</h3>
+				<RichText text={fill(bonus.intro)} class="mt-2 text-base-content/80" />
+				<div class="mt-4 overflow-x-auto rounded-md border border-base-300 bg-base-100">
+					<table class="w-full border-collapse text-left text-base">
+						<caption class="sr-only">{fill(bonus.heading)}</caption>
+						<thead>
+							<tr class="bg-primary text-chalk">
+								<th scope="col" class="px-3 py-2 font-semibold">{bonus.labels.what}</th>
+								<th scope="col" class="px-3 py-2 text-right font-semibold">{bonus.labels.points}</th>
+								<th scope="col" class="px-3 py-2 font-semibold">{bonus.labels.limit}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{
+								bonus.items.map((item) => (
+									<tr class="even:bg-base-200">
+										<th scope="row" class="px-3 py-2 font-normal">{item.what}</th>
+										<td class="px-3 py-2 text-right font-semibold tabular-nums">{item.points}</td>
+										<td class="px-3 py-2">{item.limit}</td>
+									</tr>
+								))
+							}
+						</tbody>
+					</table>
+				</div>
+				<RichText text={fill(bonus.note)} class="mt-3 text-base-content/80" />
+			</div>
+		</section>
+	</Band>
+
+	<Band tone="pale">
+		<section id="standings" class="scroll-mt-20">
+			<h2 class="text-3xl font-bold text-primary">{fill(standings.heading)}</h2>
+			<RichText text={fill(standings.body)} class="mt-3 text-base-content/80" />
+		</section>
+	</Band>
+</Layout>

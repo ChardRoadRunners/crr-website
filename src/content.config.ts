@@ -809,6 +809,59 @@ const ourRacesPage = z.object({
   questionsLabel: z.string(),
 });
 
+// The championship page, /championship: the season's races and rules.
+//
+// The races are not here. They are the race diary entries whose
+// championshipYear matches `season`, so the diary stays the one list. The
+// Yeovilton series is the exception: six evenings that count as one event,
+// which the diary has no shape for, so its dates are here. Points are not
+// here either: the scoring lives in the championship sheet, and this is only
+// the rules in words. {season} and {events} are filled in at build time.
+const championshipPage = z.object({
+  page: z.literal("championship"),
+  season: z.number().int(),
+  hero: z.object({ heading: z.string(), strapline: z.string() }),
+  seo: z.object({ description: z.string() }),
+  overview: z.object({
+    heading: z.string(),
+    body: z.string(),
+    facts: z.array(z.object({ value: z.string(), label: z.string() })),
+    changesHeading: z.string(),
+    // Empty hides the box, for a year when nothing changes.
+    changes: z.array(z.string()).default([]),
+  }),
+  races: z.object({
+    heading: z.string(),
+    intro: z.string(),
+    toBeConfirmed: z.string(),
+    // In the date box, where there is room for three letters.
+    tbcShort: z.string(),
+    parkrunNote: z.string(),
+    entryLabel: z.string(),
+    emptyState: z.string(),
+  }),
+  series: z.object({
+    heading: z.string(),
+    body: z.string(),
+    // Empty hides the series and takes it out of {events}.
+    dates: z.array(z.coerce.date()).default([]),
+  }),
+  rules: z.object({
+    heading: z.string(),
+    sections: z.array(z.object({ heading: z.string(), body: z.string() })),
+  }),
+  bonus: z.object({
+    heading: z.string(),
+    intro: z.string(),
+    labels: z.object({ what: z.string(), points: z.string(), limit: z.string() }),
+    items: z.array(
+      z.object({ what: z.string(), points: z.number(), limit: z.string() }),
+    ),
+    note: z.string(),
+  }),
+  standings: z.object({ heading: z.string(), body: z.string() }),
+});
+
 // Not a page: the settings for automatic Facebook and Instagram posts, in
 // src/content/pages/social.md. Here so the committee can change them in the
 // CMS. Added 19 December 2026; see src/utils/social.ts.
@@ -835,6 +888,7 @@ const pages = defineCollection({
     resultsPage,
     newsPage,
     ourRacesPage,
+    championshipPage,
     socialSettings,
   ]),
 });

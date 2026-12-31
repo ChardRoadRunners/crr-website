@@ -469,6 +469,19 @@ to come". A name that matches no race fails the build and says so. Empty the
 list at the season switch-over. First used for the 2026 Herepath Half, which
 did not go ahead (Matthew, 12 December 2026).
 
+### The championship page
+
+`/championship` has the season's races and rules; the standings stay on
+`/results`. The races come from the race diary by `championshipYear`, and the
+wording, the bonus table and the Yeovilton series dates from
+`src/content/pages/championship.md` (**Championship page** in the CMS). It is
+words only: changing a number there does not change the scoring, which is on
+the sheet's Settings tab, so change both together.
+
+At the season switch-over: change its **Season**, the series dates and
+"What's new", and check the rules still match Settings. For 2027, also empty
+the old rules list on the Results page, so the rules are in one place.
+
 ### Find your name
 
 A search box at the top of the Results page: type part of a name and see that
