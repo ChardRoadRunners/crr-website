@@ -59,6 +59,8 @@ rules:
       body: Three parkruns are in the championship, each on one set Saturday. They are scored on age grade, not finishing time, so you are measured against the standard for your age. Your age grade is in your parkrun results email.
     - heading: Yeovilton Summer Series
       body: Each of the six races is scored on where you finish among the Chard runners, and only your best one counts. It is either one of your best 8 or, if it isn’t, it earns the 2 bonus points for an extra race.
+    - heading: Club kit
+      body: Club kit must be worn in championship races. Nobody will be at every race to check, so this one is on trust. It also shows off the club, which is good for everyone.
     - heading: Sending in your result
       body: |-
         Send in every race, marathon, ultra and volunteering day yourself, within 14 days. Anything later isn’t scored.
