@@ -16,6 +16,7 @@ import { Image } from 'astro:assets';
 import FormattedDate from './FormattedDate.astro';
 import ImageFallback from './ImageFallback.astro';
 import { objectPosition } from '../utils/crop';
+import { fillRace } from '../utils/club-races';
 import { fillNight } from '../utils/handicap-results';
 import type { FeedItem } from '../utils/news';
 
@@ -26,6 +27,8 @@ interface Props {
 		handicapLabel: string;
 		handicapTitle: string;
 		handicapTitleNoWinner: string;
+		raceLabel: string;
+		raceTitle: string;
 		ranLabel: string;
 		winnerLabel: string;
 	};
@@ -55,6 +58,10 @@ if (item.kind === 'handicap') {
 	label = words.handicapLabel;
 	title = fillNight(night.winner ? words.handicapTitle : words.handicapTitleNoWinner, night);
 	summary = night.winnerOnly ? null : fillNight(words.ranLabel, night);
+} else if (item.kind === 'race') {
+	label = words.raceLabel;
+	title = fillRace(words.raceTitle, item.race);
+	summary = fillRace(words.ranLabel, item.race);
 } else {
 	label = item.post.data.category;
 	title = item.post.data.title;
@@ -62,8 +69,15 @@ if (item.kind === 'handicap') {
 	approximate = item.kind === 'report' && item.post.data.dateApproximate;
 }
 
-const photo = item.kind === 'handicap' ? undefined : item.post.data;
-const podium = item.kind === 'handicap' ? item.night.finishers.filter((f) => f.position !== null).slice(0, 3) : [];
+const isResult = item.kind === 'handicap' || item.kind === 'race';
+const photo = item.kind === 'handicap' || item.kind === 'race' ? undefined : item.post.data;
+const podium = item.kind === 'handicap' ? item.night.finishers.filter((f) => f.position !== null)
+		.slice(0, 3)
+	: item.kind === 'race'
+		? // Its winners, or the first three if none are marked (an age-graded race).
+			(item.race.finishers.some((f) => f.winner) ? item.race.finishers.filter((f) => f.winner) : item.race.finishers.slice(0, 3))
+				.map((f) => ({ position: f.position, name: f.name, runTime: f.time, winner: f.winner }))
+		: [];
 ---
 
 <article
@@ -80,15 +94,15 @@ const podium = item.kind === 'handicap' ? item.night.finishers.filter((f) => f.p
 				? ['aspect-[3/2] w-24 shrink-0 rounded-md', photoAboveWide && 'xl:w-full xl:rounded-box']
 				: // On a phone a handicap's three lines sit in a panel their own
 					// height; a photo-shaped block would be mostly empty sky blue.
-					item.kind === 'handicap'
+					isResult
 					? 'rounded-box sm:aspect-[3/2]'
 					: 'aspect-[2/1] rounded-box sm:aspect-[3/2]',
 		]}
 	>
 		{
-			item.kind === 'handicap' ? (
+			isResult ? (
 				<div class="flex h-full flex-col justify-center bg-accent px-4 py-4 text-accent-content">
-					{compact ? null : item.night.winnerOnly || podium.length === 0 ? (
+					{compact ? null : item.kind === 'handicap' && (item.night.winnerOnly || podium.length === 0) ? (
 						<p>
 							<span class="text-sm">{words.winnerLabel}</span>
 							<span class="block text-lg font-bold">{item.night.winner?.name}</span>

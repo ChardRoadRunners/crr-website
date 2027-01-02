@@ -2,13 +2,13 @@
 page: results
 hero:
   heading: Results
-  strapline: The monthly handicap, the championship standings, and the club records.
+  strapline: The monthly handicap, club races, the championship standings, and the club records.
 seo:
   description: Club championship standings, the monthly handicap and club records for Chard Road Runners.
 jumpLabel: On this page
 search:
   label: Find your name
-  hint: Type part of a name to see that runner's championship and handicap results together.
+  hint: Type part of a name to see that runner's championship, handicap and club race results together.
   championshipLine: 'Championship: {place} of the {group}, {points} from {races}'
   womenGroup: women
   menGroup: men
@@ -20,6 +20,7 @@ search:
     other: '{n} races'
   handicapLine: 'Handicap, {date}: {place}, {run} off a {start} start time'
   handicapLineShort: 'Handicap, {date}: {place}'
+  raceLine: '{race}, {date}: {place}, {time}'
   wonLabel: won
   oneFound: 1 runner found.
   manyFound: '{count} runners found.'
@@ -31,8 +32,13 @@ championship:
     Club members can compete in a series of races throughout the year. Bonus points awarded for extra effort. 
 
     Don’t forget to submit your own result on the championship form after every race — no form, no points!!
+
+    The [2027 races and rules](/championship) have their own page.
   progress: '{run} of {total} races run.'
   stillToCome: 'Still to come: {races}.'
+  cancelled:
+    - Herepath Half
+  cancelledMark: n/a
   notPublished: The standings are moving over to this page and are not quite ready. Until they are, they go out on Facebook as they always have.
   emptyState: No results in this year's championship yet. The first race of the season will fill this in.
   womenHeading: Women
@@ -97,6 +103,29 @@ handicap:
     earlierLabel: Earlier handicap
     laterLabel: Later handicap
     howItWorksHeading: How the handicap works
+races:
+  heading: Club Races
+  body: Our own short races, where everyone starts together.
+  notPublished: Not published here yet.
+  emptyState: No club races yet.
+  names:
+    - date: 2026-12-27
+      distance: Mile
+      name: Country Mile
+  womensWinnerLabel: First woman
+  mensWinnerLabel: First man
+  labels:
+    position: Pos
+    name: Name
+    time: Time
+  latestLink: Share this result
+  earlierHeading: Earlier races
+  title: '{race}'
+  strapline: '{date} · {count} ran'
+  description: 'Results of the Chard Road Runners {race} on {date}. {count} ran.'
+  backLabel: All results
+  fullResultHeading: Full result
+  shareHeading: Share this result
 records:
   heading: Club Records
   body: By distance and age category.

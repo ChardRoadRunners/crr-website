@@ -27,6 +27,13 @@ races:
   intro: "Races members are entered for or heading to, and the club's own two. Dates here are confirmed, unlike the diary below."
   emptyState: "No races in the calendar just yet. The diary below has what we expect to be running."
 
+# A short version of the championship page, with a link to it. {season} is filled
+# in from that page. If the rules change there, check this still matches.
+championship:
+  heading: "Club championship {season}"
+  body: "A year of local races with your clubmates, open to every member. You score points for where you finish among the Chard runners, with separate championships for women and men. Your best 8 results count. Extra races, marathons, ultras and volunteering at Seaton parkrun earn bonus points."
+  linkLabel: "See the races and rules"
+
 # Wording used on each event. Kept here so it can be changed without code.
 championshipLabel: "Championship"
 entryLabel: "Entries and race details"

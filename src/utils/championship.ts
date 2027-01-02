@@ -48,6 +48,12 @@ export interface RunnerStanding {
 export interface Standings {
 	/** Race names in column order, as typed on the sheet's Races tab. */
 	races: string[];
+	/**
+	 * One entry per race, true where the race was called off. Not on the
+	 * sheet, which has no way to say so: it comes from `cancelled` in
+	 * src/content/pages/results.md, through `markCancelled`.
+	 */
+	cancelled: boolean[];
 	men: RunnerStanding[];
 	women: RunnerStanding[];
 	/** When this was read. The site is static, so it is only this current. */
@@ -204,7 +210,7 @@ export function parseStandings(rows: string[][], readAt = new Date()): Standings
 	men.sort(byPosition);
 	women.sort(byPosition);
 
-	return { races, men, women, readAt };
+	return { races, cancelled: races.map(() => false), men, women, readAt };
 }
 
 /**
@@ -218,7 +224,41 @@ export function parseStandings(rows: string[][], readAt = new Date()): Standings
  */
 export function racesScored(standings: Standings): number {
 	const everyone = [...standings.women, ...standings.men];
-	return standings.races.filter((_, i) => everyone.some((runner) => runner.racePoints[i] !== null)).length;
+	return standings.races.filter(
+		(_, i) => standings.cancelled[i] || everyone.some((runner) => runner.racePoints[i] !== null),
+	).length;
+}
+
+/**
+ * Races still to come: nobody has a result yet, and it was not called off.
+ */
+export function racesToCome(standings: Standings): string[] {
+	const everyone = [...standings.women, ...standings.men];
+	return standings.races.filter(
+		(_, i) => !standings.cancelled[i] && everyone.every((runner) => runner.racePoints[i] === null),
+	);
+}
+
+/**
+ * Marks the races that were called off, by name, from `cancelled` in
+ * results.md. A cancelled race stays in the table, shows "n/a" for everybody
+ * and counts as done in "15 of 15 races run" (Matthew, 12 December 2026, when
+ * the 2026 Herepath Half did not run).
+ *
+ * The names must match the sheet's Races tab exactly. One that matches nothing
+ * fails the build rather than being ignored: a misspelt cancellation that
+ * quietly does nothing would leave the race listed as "still to come" forever.
+ */
+export function markCancelled(standings: Standings, names: readonly string[]): Standings {
+	const unknown = names.filter((name) => !standings.races.includes(name));
+	if (unknown.length > 0) {
+		throw new Error(
+			`Cancelled races in src/content/pages/results.md that are not on the ` +
+				`championship sheet: ${unknown.join(', ')}. The name has to match the ` +
+				`sheet's Races tab exactly. Its races are: ${standings.races.join(', ')}.`,
+		);
+	}
+	return { ...standings, cancelled: standings.races.map((race) => names.includes(race)) };
 }
 
 /**

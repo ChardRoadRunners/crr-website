@@ -378,6 +378,30 @@ collections:
           While this is ticked the report is saved but does not appear on the
           live site. Untick it when you are ready for people to see it.
 
+      # Automatic Facebook and Instagram posts. Mirrors `social` and
+      # `socialCaption` in src/content.config.ts. Ticked by default for a new
+      # report; a file with no `social` key (everything written before this
+      # existed) is not posted. See docs/social-posting.md.
+      - label: Post to Facebook and Instagram
+        name: social
+        widget: boolean
+        required: false
+        default: true
+        hint: >-
+          Ticked, the report goes to the club's Facebook Page and Instagram at
+          the next posting time (weekdays 6pm, weekends 10am), with its photos.
+          Untick it for anything that is not about running. It only goes once,
+          so changes made after it has gone out stay on the website.
+
+      - label: Social media caption
+        name: socialCaption
+        widget: text
+        required: false
+        hint: >-
+          Optional. Leave it empty and the report itself goes out, word for
+          word. Fill it in for a shorter version. Either way the title goes
+          first, and Instagram gets the club hashtags at the end.
+
       - label: The report
         name: body
         widget: markdown
@@ -505,6 +529,30 @@ collections:
         hint: >-
           While this is ticked the post is saved but does not appear on the
           live site. Untick it when you are ready for people to see it.
+
+      # Automatic Facebook and Instagram posts. Mirrors `social` and
+      # `socialCaption` in src/content.config.ts. Ticked by default for a new
+      # post; a file with no `social` key (everything written before this
+      # existed) is not posted. See docs/social-posting.md.
+      - label: Post to Facebook and Instagram
+        name: social
+        widget: boolean
+        required: false
+        default: true
+        hint: >-
+          Ticked, the post goes to the club's Facebook Page and Instagram at
+          the next posting time (weekdays 6pm, weekends 10am), with its photos.
+          Untick it for anything that is not about running. It only goes once,
+          so changes made after it has gone out stay on the website.
+
+      - label: Social media caption
+        name: socialCaption
+        widget: text
+        required: false
+        hint: >-
+          Optional. Leave it empty and the post itself goes out, word for
+          word. Fill it in for a shorter version. Either way the title goes
+          first, and Instagram gets the club hashtags at the end.
 
       - label: The post
         name: body
@@ -861,6 +909,10 @@ collections:
               - label: Label over the latest handicap
                 name: handicapLabel
                 widget: string
+              - label: Label over the latest club race
+                name: raceLabel
+                widget: string
+                hint: Shown instead when a club race is newer than the latest handicap.
               - label: Winner line
                 name: winnerLine
                 widget: string
@@ -1181,6 +1233,18 @@ collections:
               - label: If there is nothing to show
                 name: emptyState
                 widget: text
+
+          - label: Club championship
+            name: championship
+            widget: object
+            hint: >-
+              A short version of the Championship page, with a button to it.
+              {season} is filled in from that page. If the rules change there,
+              check this still matches.
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Description, name: body, widget: text }
+              - { label: Button wording, name: linkLabel, widget: string }
 
           - label: Championship badge
             name: championshipLabel
@@ -1519,6 +1583,10 @@ collections:
                 name: handicapLineShort
                 widget: string
                 hint: For a night with no time recorded for that runner. {date} and {place}.
+              - label: Club race line
+                name: raceLine
+                widget: string
+                hint: "{race}, {date}, {place} and {time}."
               - { label: The word for winning, name: wonLabel, widget: string }
               - { label: One runner found, name: oneFound, widget: string }
               - label: Several runners found
@@ -1548,6 +1616,20 @@ collections:
                 name: stillToCome
                 widget: string
                 hint: "{races} is the list of races nobody has a result for yet. Hidden when there are none."
+              - label: Races called off
+                name: cancelled
+                widget: list
+                required: false
+                field: { label: Race, name: race, widget: string }
+                hint: >-
+                  A championship race that did not run. Type its name exactly as
+                  it is on the sheet's Races tab. It stays in the table, shows the
+                  mark below for everyone, and counts as run. Empty this list at
+                  the start of a new season.
+              - label: Mark for a race called off
+                name: cancelledMark
+                widget: string
+                hint: "Shown in every runner's cell for a race that was called off, e.g. n/a."
 
               - label: Before the sheet is published
                 name: notPublished
@@ -1722,6 +1804,51 @@ collections:
                   - { label: Link to the night after, name: laterLabel, widget: string }
                   - { label: How it works heading, name: howItWorksHeading, widget: string }
 
+          # Mirrors `races` in src/content.config.ts. Added 27 Dec 2026.
+          - label: Club races
+            name: races
+            widget: object
+            hint: >-
+              Results of the club's own mass-start races, such as the Country
+              Mile. They come from the CRR Handicap sheet's Race history tab,
+              saved there by the timing page. Words in {braces} are filled in:
+              {race}, {date} and {count} (how many ran).
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: body, widget: text }
+              - { label: Not published yet, name: notPublished, widget: string }
+              - { label: No races yet, name: emptyState, widget: string }
+              - label: Race names
+                name: names
+                widget: list
+                required: false
+                summary: "{{fields.name}}"
+                hint: >-
+                  The sheet only knows a race by its distance. Add one here to
+                  give it its name. The date and distance must match the sheet,
+                  so add it after the race has been saved, not before.
+                fields:
+                  - { label: Date, name: date, widget: datetime, format: YYYY-MM-DD, date_format: DD/MM/YYYY, time_format: false }
+                  - { label: Distance, name: distance, widget: string, hint: "As in the sheet's Distance column: Mile, 1500m or 3k." }
+                  - { label: Name, name: name, widget: string }
+              - { label: Women's winner label, name: womensWinnerLabel, widget: string }
+              - { label: Men's winner label, name: mensWinnerLabel, widget: string }
+              - label: Column headings
+                name: labels
+                widget: object
+                fields:
+                  - { label: Position, name: position, widget: string }
+                  - { label: Name, name: name, widget: string }
+                  - { label: Time, name: time, widget: string }
+              - { label: Link to the latest race's page, name: latestLink, widget: string }
+              - { label: Heading over earlier races, name: earlierHeading, widget: string }
+              - { label: Race page title, name: title, widget: string }
+              - { label: Line under the title, name: strapline, widget: string }
+              - { label: Search and share description, name: description, widget: string }
+              - { label: Link back to Results, name: backLabel, widget: string }
+              - { label: Full result heading, name: fullResultHeading, widget: string }
+              - { label: Share heading, name: shareHeading, widget: string }
+
           - label: Club records
             name: records
             widget: object
@@ -1784,6 +1911,15 @@ collections:
             widget: string
             hint: For a night when nobody eligible finished. {month} works here.
 
+          - label: Label on a club race result
+            name: raceLabel
+            widget: string
+
+          - label: Club race headline
+            name: raceTitle
+            widget: string
+            hint: "{race} is filled in, for example \"Country Mile results\"."
+
           - label: Number who ran
             name: ranLabel
             widget: string
@@ -1807,6 +1943,174 @@ collections:
             name: shareHeading
             widget: string
             hint: Above the share buttons at the foot of each club news post.
+
+      # Not a page: the settings for automatic Facebook and Instagram posts.
+      # Mirrors socialSettings in src/content.config.ts. Added 19 December 2026.
+      - name: social
+        label: Facebook and Instagram posts
+        file: src/content/pages/social.md
+        description: >-
+          The words added to every automatic post. Whether a post goes out is
+          ticked on the post itself.
+        fields:
+          - { name: page, widget: hidden, default: social }
+
+          - label: Instagram hashtags
+            name: hashtags
+            widget: string
+            required: false
+            hint: >-
+              Added to the end of every Instagram post, on one line. Only the
+              club's own tags: general ones like #running do nothing for us.
+              Facebook posts get no hashtags.
+
+          - label: Line where a race report is cut short
+            name: reportCutLine
+            widget: string
+            hint: >-
+              Instagram allows 2,200 characters. A longer report is cut at the
+              end of a sentence and this line is added.
+
+          - label: Line where a news post is cut short
+            name: newsCutLine
+            widget: string
+
+      # The championship page, /championship. Mirrors championshipPage in
+      # src/content.config.ts. Which races count is set in the race diary.
+      - name: championship
+        label: Championship page
+        file: src/content/pages/championship.md
+        fields:
+          - { name: page, widget: hidden, default: championship }
+
+          - label: Season
+            name: season
+            widget: number
+            value_type: int
+            hint: >-
+              The championship year. The page lists every race in the race
+              diary with this championship year. {season} in the wording below
+              is filled in from it, and {events} is the number of events. Keep
+              the braces.
+
+          - label: Top of the page
+            name: hero
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Strapline, name: strapline, widget: text }
+
+          - label: Search and sharing
+            name: seo
+            widget: object
+            fields:
+              - label: Description
+                name: description
+                widget: text
+                hint: What Google shows under the page title.
+
+          - label: How it works
+            name: overview
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: body, widget: markdown }
+              - label: Key facts
+                name: facts
+                widget: list
+                label_singular: Fact
+                summary: "{{fields.value}} {{fields.label}}"
+                fields:
+                  - { label: Big text, name: value, widget: string }
+                  - { label: Small text, name: label, widget: string }
+              - { label: What's new heading, name: changesHeading, widget: string }
+              - label: What's new
+                name: changes
+                widget: list
+                required: false
+                hint: One change per line. Remove them all to hide the box.
+                field: { label: Change, name: change, widget: string }
+
+          - label: The races
+            name: races
+            widget: object
+            hint: >-
+              Only the wording. To add, remove or date a race, edit it in the
+              Championship section or the Race diary.
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: intro, widget: markdown }
+              - { label: When the date is not confirmed, name: toBeConfirmed, widget: string }
+              - { label: Same in the small date box, name: tbcShort, widget: string }
+              - { label: Note on a parkrun, name: parkrunNote, widget: string }
+              - { label: Entry link wording, name: entryLabel, widget: string }
+              - { label: If no races are chosen, name: emptyState, widget: string }
+
+          - label: Yeovilton Summer Series
+            name: series
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: body, widget: markdown }
+              - label: Dates
+                name: dates
+                widget: list
+                required: false
+                hint: Remove them all if the series is not in the championship.
+                field:
+                  label: Date
+                  name: date
+                  widget: datetime
+                  format: YYYY-MM-DD
+                  time_format: false
+
+          - label: The rules
+            name: rules
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - label: Rules
+                name: sections
+                widget: list
+                label_singular: Rule
+                summary: "{{fields.heading}}"
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Wording, name: body, widget: markdown }
+
+          - label: Bonus points
+            name: bonus
+            widget: object
+            hint: >-
+              This is only the wording. Changing a number here does not change
+              the scoring, which is on the sheet's Settings tab.
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Introduction, name: intro, widget: markdown }
+              - label: Column headings
+                name: labels
+                widget: object
+                fields:
+                  - { label: What for, name: what, widget: string }
+                  - { label: Points, name: points, widget: string }
+                  - { label: Limit, name: limit, widget: string }
+              - label: Bonuses
+                name: items
+                widget: list
+                label_singular: Bonus
+                summary: "{{fields.what}}"
+                fields:
+                  - { label: What for, name: what, widget: string }
+                  - { label: Points, name: points, widget: number, value_type: int }
+                  - { label: Limit, name: limit, widget: string }
+              - { label: Note underneath, name: note, widget: markdown }
+
+          - label: Link to the standings
+            name: standings
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Wording, name: body, widget: markdown }
 
       # The Our Races page, /our-races. Mirrors ourRacesPage in
       # src/content.config.ts. The races themselves are under "Our races".

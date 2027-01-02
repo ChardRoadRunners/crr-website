@@ -63,6 +63,13 @@ See `crr-sitemap.md` for the page structure and content plan. Read it before pro
   stop. Deployed by hand from that folder, not by a push. `base_url` in
   `public/admin/config.yml` points at it and does not change when the site's
   domain does. See `workers/cms-auth/README.md`.
+- **A fourth Worker** — `social-poster` in `workers/social-poster/` — posts
+  ticked race reports and club news to the club's Facebook Page and Instagram,
+  weekdays 6pm and weekends 10am. The build writes the queue, `/social.json`,
+  and JPEG copies of the photos (`src/utils/social.ts`); the Worker only
+  carries them to Meta. The Facebook token is a secret on that Worker, never in
+  the repository. Same Workers Build shape as `diary-rebuild`. See
+  `docs/social-posting.md` and `workers/social-poster/README.md`.
 - **The club calendars are saved copies, not live fetches.** A nightly GitHub
   workflow, `.github/workflows/fetch-calendars.yml`, downloads the five Google
   calendars at 02:17 UTC and commits them to `src/data/calendars/` when they
@@ -81,7 +88,9 @@ See `crr-sitemap.md` for the page structure and content plan. Read it before pro
   answers to "how many points have I got". The address is
   `CHAMPIONSHIP_CSV_URL` in `src/consts.ts`, empty until somebody publishes the
   tab, and the page says so plainly while it is. Every other way it can fail
-  takes the build down rather than emptying the table. See `docs/results.md`.
+  takes the build down rather than emptying the table. The handicap and the
+  club races (mile, 1500m, 3k) are read the same way, from the **Results** and
+  **Race history** tabs of the CRR Handicap sheet. See `docs/results.md`.
 - **Sveltia CMS**, at `/admin`, so committee members can post without touching
   code. Loaded from a CDN by `public/admin/index.html` and configured by
   `public/admin/config.yml`; it commits to `ChardRoadRunners/crr-website` on `main`
@@ -197,7 +206,7 @@ sky is for calls to action and the latest-result tile, chalk for the logo.
    banner or straight before the footer, so it doesn't merge with either.
 4. **The band before the footer is white or pale purple.**
 5. **Pages you read stay white**: a race report, a news post, the news and
-   race report lists, a handicap night, and the welfare, privacy, inclusion
+   race report lists, a handicap night, a club race, and the welfare, privacy, inclusion
    and rules pages. One topic read top to bottom; bands would only interrupt.
 6. **One contour divider at most**, where a page changes job (the homepage,
    between club news and the newcomer sections). Where colours already take
@@ -368,7 +377,8 @@ less tidy, still perfectly readable, because the scrim behind it is pure CSS
 and the contours sit at an opacity measured to be safe under text.
 
 **`ShareRaceReport.astro` — sharing a race report** (and, since 28 October 2026,
-a handicap night's page and a club news post, each with its own heading). Two
+a handicap night's page and a club news post, and since 27 December 2026 a club
+race's page, each with its own heading). Two
 copy buttons and the
 phone's native share sheet, all three `hidden` in the HTML and revealed only
 where the API exists. Without it the Facebook and WhatsApp links are plain
@@ -377,7 +387,8 @@ Nothing is lost but a long-press.
 
 **`FindYourName.astro` — "Find your name" on the Results page.** Added 28
 October 2026 at Jack and Wayne's request: type part of a name, see that
-runner's championship standing and every handicap they have run, together.
+runner's championship standing and every handicap and club race they have run,
+together.
 The box is `hidden` in the HTML and revealed by the script. The lines are
 worded at build time by `src/utils/find-your-name.ts` and arrive as JSON; the
 script only filters them by name and builds the list with `textContent`.

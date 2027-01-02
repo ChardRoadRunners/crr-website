@@ -133,6 +133,8 @@ which is which.
   HTML. No iframe and no third-party request: the only fetch happens on the
   build machine. IDs are `CALENDAR_IDS` in `src/consts.ts`. A feed that stops
   being public fails the build rather than emptying a page quietly.
+- **Club championship** — straight after the races coming up: two or three
+  sentences on the format and a button to `/championship`.
 - **Race diary** — from the `calendar-events` collection. Twelve months rolling,
   grouped by month, each entry linked to the race reports that mention it.
   Dates worked out from a rule are shown as approximate and never as a specific
@@ -145,6 +147,7 @@ which is which.
 Everything here reads from Google Sheets, so you keep editing where you already edit.
 
 - **Club Championship** — current standings table, sortable, plus the scoring rules and which races count
+- **Championship races and rules** — their own page, `/championship`, linked from the championship section. Races come from the race diary
 - **Monthly Handicap** — latest month's results and the running standings
 - **Club Records** — by distance and age category
 

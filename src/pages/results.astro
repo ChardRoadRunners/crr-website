@@ -1,12 +1,13 @@
 ---
-// Handicap, championship and records. The race diary used to live here too —
+// Handicap, club races, championship and records. The race diary used to live here too —
 // it moved to /calendar, because "when is the next race" and "how did we do"
 // are different questions and a page answering both buried the first under
 // the second.
 //
 // Laid out as sketch D from the 28 October 2026 feedback round, which Jack
 // and Wayne both chose: links to each section and "Find your name" at the top,
-// then the newest results first — the monthly handicap, then the championship
+// then the newest results first — the monthly handicap, club races (added 27
+// December 2026, for the Country Mile), then the championship
 // with how far through the season it is, then records.
 //
 // The championship standings are read from the club's Google Sheet at build
@@ -21,6 +22,7 @@ import Band from '../components/Band.astro';
 import { getEntry } from 'astro:content';
 
 import ChampionshipStandings from '../components/ChampionshipStandings.astro';
+import ClubRaceTable from '../components/ClubRaceTable.astro';
 import FindYourName from '../components/FindYourName.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import HandicapResults from '../components/HandicapResults.astro';
@@ -28,22 +30,34 @@ import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import RichText from '../components/RichText.astro';
 import { CHAMPIONSHIP_SEASON } from '../consts';
-import { getChampionshipStandings, racesScored } from '../utils/championship';
+import {
+	getChampionshipStandings,
+	markCancelled,
+	racesScored,
+	racesToCome,
+} from '../utils/championship';
+import { fillRace, getClubRaces, raceHref } from '../utils/club-races';
 import { buildRunnerIndex } from '../utils/find-your-name';
 import { getHandicapResults } from '../utils/handicap-results';
 
 const page = await getEntry('pages', 'results');
 if (page?.data.page !== 'results') throw new Error('src/content/pages/results.md is missing.');
-const { hero, seo, jumpLabel, search, championship, handicap, records, footnote } = page.data;
+const { hero, seo, jumpLabel, search, championship, handicap, races, records, footnote } = page.data;
 
 // null while the Standings tab has not been published. Any other problem with
 // a published sheet throws and takes the build with it, on purpose — a
 // standings table that quietly loses half the club is worse than a red deploy.
-const standings = await getChampionshipStandings();
+const sheet = await getChampionshipStandings();
+// Races called off are not on the sheet; results.md lists them.
+const standings = sheet ? markCancelled(sheet, championship.cancelled) : null;
 
 // Same rules: null while the Results tab is not published, a thrown error for
 // anything else.
 const handicapResults = await getHandicapResults();
+
+// Mass-start club races, from the same sheet's Race history tab. Same rules.
+const clubRaces = await getClubRaces(races.names);
+const [latestRace, ...earlierRaces] = clubRaces?.races ?? [];
 
 // "13 of 15 races run." and the races nobody has a result for yet, both
 // counted from the sheet — see racesScored.
@@ -53,11 +67,7 @@ const progress = standings
 			.replaceAll('{run}', String(scored))
 			.replaceAll('{total}', String(standings.races.length))
 	: null;
-const toCome = standings
-	? standings.races.filter((_, i) =>
-			[...standings.women, ...standings.men].every((runner) => runner.racePoints[i] === null),
-		)
-	: [];
+const toCome = standings ? racesToCome(standings) : [];
 const stillToCome =
 	toCome.length > 0
 		? championship.stillToCome.replaceAll(
@@ -66,13 +76,14 @@ const stillToCome =
 			)
 		: null;
 
-const runners = buildRunnerIndex(standings, handicapResults, search);
+const runners = buildRunnerIndex(standings, handicapResults, clubRaces, search);
 
 // Ids are spelled out rather than derived, because they are the anchors other
 // pages link to: /results/#handicap from every night page, #championship from
 // the homepage.
 const sections = [
 	{ id: 'handicap', heading: handicap.heading },
+	{ id: 'races', heading: races.heading },
 	{ id: 'championship', heading: championship.heading },
 	{ id: 'records', heading: records.heading },
 ];
@@ -82,8 +93,8 @@ const sections = [
 	<PageHeader heading={hero.heading} strapline={hero.strapline} />
 
 	{/*
-	  Three bands, one per section, taking turns: pale purple, white, pale
-	  purple — the colour rule in CLAUDE.md. They replace the thin rules that
+	  Four bands, one per section, taking turns: pale purple, white, pale
+	  purple, white — the colour rule in CLAUDE.md. They replace the thin rules that
 	  used to be the only thing between the sections.
 	*/}
 	<Band tone="pale" class="py-10">
@@ -135,6 +146,52 @@ const sections = [
 	</Band>
 
 	<Band tone="white">
+		<section id="races" class="scroll-mt-20">
+			<h2 class="text-3xl font-bold text-primary">{races.heading}</h2>
+			<RichText text={races.body} class="mt-3 text-base-content/80" />
+			{
+				latestRace === undefined ? (
+					<p class="mt-4 text-base-content/80">{clubRaces === null ? races.notPublished : races.emptyState}</p>
+				) : (
+					<div class="mt-6 rounded-box border border-base-300 bg-base-100 p-4 sm:p-6">
+						<h3 class="text-2xl font-bold text-primary">
+							<a class="hover:underline" href={raceHref(latestRace)}>{latestRace.name}</a>
+						</h3>
+						<p class="mt-1 text-base-content/80">{fillRace(races.strapline, latestRace)}</p>
+						<ClubRaceTable
+							race={latestRace}
+							labels={races.labels}
+							caption={fillRace(races.title, latestRace)}
+							womensWinnerLabel={races.womensWinnerLabel}
+							mensWinnerLabel={races.mensWinnerLabel}
+						/>
+						<p class="mt-4">
+							<a class="link link-primary font-semibold" href={raceHref(latestRace)}>{races.latestLink}</a>
+						</p>
+					</div>
+				)
+			}
+			{
+				earlierRaces.length > 0 && (
+					<div class="mt-8">
+						<h3 class="text-xl font-semibold text-primary">{races.earlierHeading}</h3>
+						<ul class="mt-3 divide-y divide-base-300 rounded-md border border-base-300 bg-base-100">
+							{earlierRaces.map((race) => (
+								<li>
+									<a class="flex flex-wrap items-baseline justify-between gap-x-4 px-3 py-3 hover:bg-base-200" href={raceHref(race)}>
+										<span class="link link-primary">{race.name}</span>
+										<FormattedDate date={race.date} />
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				)
+			}
+		</section>
+	</Band>
+
+	<Band tone="pale">
 		{/* id="championship" is also the target of the redirect from the old site's
 		    /club-championship, in public/_redirects. Rename it there too. */}
 		<section id="championship" class="scroll-mt-20">
@@ -168,6 +225,7 @@ const sections = [
 					<>
 						<ChampionshipStandings
 							standings={standings}
+							cancelledMark={championship.cancelledMark}
 							womenHeading={championship.womenHeading}
 							menHeading={championship.menHeading}
 							labels={championship.labels}
@@ -206,7 +264,7 @@ const sections = [
 
 	</Band>
 
-	<Band tone="pale">
+	<Band tone="white">
 		{/* Still waiting on a backend. */}
 		<section id="records" class="scroll-mt-20">
 			<h2 class="text-3xl font-bold text-primary">{records.heading}</h2>

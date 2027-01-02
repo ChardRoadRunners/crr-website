@@ -1,0 +1,48 @@
+---
+// One club race's full result, in finishing order: position, name, time.
+// The winners' rows are filled with the accent, as on a handicap night.
+import type { ClubRace } from '../utils/club-races';
+
+interface Props {
+	race: ClubRace;
+	labels: { position: string; name: string; time: string };
+	/** Read to assistive tech only. */
+	caption: string;
+	womensWinnerLabel: string;
+	mensWinnerLabel: string;
+}
+
+const { race, labels, caption, womensWinnerLabel, mensWinnerLabel } = Astro.props;
+const dash = '–';
+---
+
+<div class="mt-4 overflow-x-auto rounded-md border border-base-300 bg-base-100">
+	<table class="w-full border-collapse text-left text-sm sm:text-base">
+		<caption class="sr-only">{caption}</caption>
+		<thead>
+			<tr class="bg-primary text-chalk">
+				<th scope="col" class="px-2 py-2 text-right font-semibold sm:px-3">{labels.position}</th>
+				<th scope="col" class="px-2 py-2 font-semibold sm:px-3">{labels.name}</th>
+				<th scope="col" class="px-2 py-2 text-right font-semibold sm:px-3">{labels.time}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				race.finishers.map((runner) => (
+					<tr class:list={[runner.winner ? 'bg-accent text-accent-content' : 'even:bg-base-200']}>
+						<td class="px-2 py-2 text-right tabular-nums sm:px-3">{runner.position ?? dash}</td>
+						<th scope="row" class="px-2 py-2 font-normal sm:px-3">
+							<span class:list={[runner.winner && 'font-semibold']}>{runner.name}</span>
+							{runner.winner && (
+								<span class="ml-1 text-xs font-semibold uppercase">
+									{runner.sex === 'F' ? womensWinnerLabel : mensWinnerLabel}
+								</span>
+							)}
+						</th>
+						<td class="px-2 py-2 text-right tabular-nums sm:px-3">{runner.time ?? dash}</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>

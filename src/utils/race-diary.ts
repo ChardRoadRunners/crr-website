@@ -162,6 +162,25 @@ export function countsForChampionship(
 	return entry.championshipYear === date.getUTCFullYear();
 }
 
+/**
+ * When a race falls in one championship season, and whether that day is known.
+ *
+ * For a list of the whole season, not the next twelve months: unlike
+ * hasExactDate, a confirmed date stays exact once the race has been run,
+ * because by then it is simply the day it happened. A date from another year
+ * is ignored, so last year's never stands in for this one.
+ */
+export function seasonDate(
+	entry: DiaryRule,
+	season: number,
+): { date: Date; exact: boolean } | undefined {
+	if (entry.date?.getUTCFullYear() === season) {
+		return { date: entry.date, exact: Boolean(entry.dateConfirmed || entry.fixedDate) };
+	}
+	const date = occurrenceIn(entry, season);
+	return date && { date, exact: Boolean(entry.fixedDate) };
+}
+
 /** How to say when this race happens, when no exact date may be shown. */
 export function describeTiming(entry: DiaryRule): string {
 	const month = MONTH_NAMES[entry.month - 1];

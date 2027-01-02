@@ -1,5 +1,5 @@
 /**
- * Everything that counts as news, newest first: handicap results, race
+ * Everything that counts as news, newest first: handicap and club race results, race
  * reports and club news posts.
  *
  * The News page lists all of it; the homepage's "What's on!" shows the
@@ -15,13 +15,15 @@
  *
  * Drafts are left out, as everywhere else.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
+import { getClubRaces, raceHref, type ClubRace } from './club-races';
 import { getHandicapResults, type HandicapNight } from './handicap-results';
 import { getEarliestRaceDate } from './race-reports';
 
 export type FeedItem =
 	| { kind: 'handicap'; date: Date; href: string; night: HandicapNight }
+	| { kind: 'race'; date: Date; href: string; race: ClubRace }
 	| { kind: 'report'; date: Date; href: string; post: CollectionEntry<'race-reports'> }
 	| { kind: 'news'; date: Date; href: string; post: CollectionEntry<'news'> };
 
@@ -35,7 +37,7 @@ export const nightHref = (dateIso: string) => `/results/handicap/${dateIso}/`;
  * On the same day, a result before a post about it, and club news before a
  * race report. Only breaks ties; the date decides everything else.
  */
-const KIND_ORDER: Record<FeedItem['kind'], number> = { handicap: 0, news: 1, report: 2 };
+const KIND_ORDER: Record<FeedItem['kind'], number> = { handicap: 0, race: 0, news: 1, report: 2 };
 
 const newestFirst = (a: FeedItem, b: FeedItem) =>
 	b.date.getTime() - a.date.getTime() || KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
@@ -64,6 +66,13 @@ export async function getPosts(): Promise<PostItem[]> {
 	return items.sort(newestFirst);
 }
 
+/** The club races, by the names results.md gives them. Newest first. */
+export async function getNamedRaces(): Promise<ClubRace[]> {
+	const page = await getEntry('pages', 'results');
+	if (page?.data.page !== 'results') throw new Error('src/content/pages/results.md is missing.');
+	return (await getClubRaces(page.data.races.names))?.races ?? [];
+}
+
 /**
  * Everything, newest first.
  *
@@ -72,12 +81,18 @@ export async function getPosts(): Promise<PostItem[]> {
  * results page.
  */
 export async function getFeed(): Promise<FeedItem[]> {
-	const [posts, handicap] = await Promise.all([getPosts(), getHandicapResults()]);
+	const [posts, handicap, clubRaces] = await Promise.all([getPosts(), getHandicapResults(), getNamedRaces()]);
 	const nights: FeedItem[] = (handicap?.nights ?? []).map((night) => ({
 		kind: 'handicap',
 		date: night.date,
 		href: nightHref(night.dateIso),
 		night,
 	}));
-	return [...nights, ...posts].sort(newestFirst);
+	const races: FeedItem[] = clubRaces.map((race) => ({
+		kind: 'race',
+		date: race.date,
+		href: raceHref(race),
+		race,
+	}));
+	return [...nights, ...races, ...posts].sort(newestFirst);
 }

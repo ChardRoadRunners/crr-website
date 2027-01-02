@@ -87,6 +87,12 @@ const raceReports = defineCollection({
 
       excerpt: z.string(),
       draft: z.boolean().default(false),
+      // Automatic Facebook and Instagram posts (src/utils/social.ts). The CMS
+      // ticks the box for a new post; a post with no `social` key, which is
+      // everything from before it existed, is not posted.
+      social: z.boolean().default(false),
+      // Optional. Empty means the post's own text goes out.
+      socialCaption: z.string().optional(),
     }),
 });
 
@@ -124,6 +130,12 @@ const news = defineCollection({
         .default([]),
       excerpt: z.string(),
       draft: z.boolean().default(false),
+      // Automatic Facebook and Instagram posts (src/utils/social.ts). The CMS
+      // ticks the box for a new post; a post with no `social` key, which is
+      // everything from before it existed, is not posted.
+      social: z.boolean().default(false),
+      // Optional. Empty means the post's own text goes out.
+      socialCaption: z.string().optional(),
     }),
 });
 
@@ -258,6 +270,8 @@ const homePage = z.object({
   whatsOn: z.object({
     heading: z.string(),
     handicapLabel: z.string(),
+    // Over the tile when a club race is newer than the latest handicap.
+    raceLabel: z.string(),
     winnerLine: z.string(),
     noWinnerLine: z.string(),
     ranLabel: z.string(),
@@ -475,6 +489,14 @@ const calendarPage = z.object({
     emptyState: z.string(),
   }),
 
+  // A short version of the championship page, linking to it. {season} is
+  // filled in at build time from that page.
+  championship: z.object({
+    heading: z.string(),
+    body: z.string(),
+    linkLabel: z.string().min(1),
+  }),
+
   // Wording shown on individual events, shared by every page that lists them.
   championshipLabel: z.string().min(1),
   entryLabel: z.string().min(1),
@@ -517,6 +539,8 @@ const resultsPage = z.object({
     handicapLine: z.string(),
     // A handicap with no times recorded for that runner.
     handicapLineShort: z.string(),
+    // A club race: {race}, {date}, {place}, {time}.
+    raceLine: z.string(),
     wonLabel: z.string(),
     oneFound: z.string(),
     manyFound: z.string(),
@@ -532,6 +556,12 @@ const resultsPage = z.object({
     // both counted from the sheet. {run}, {total}, {races}.
     progress: z.string(),
     stillToCome: z.string(),
+
+    // Races that were called off. Each name must match the sheet's Races tab
+    // exactly. They stay in the table, show cancelledMark for everybody, and
+    // count as done in "races run". Clear the list when the season changes.
+    cancelled: z.array(z.string()).default([]),
+    cancelledMark: z.string(),
 
     // Shown while CHAMPIONSHIP_CSV_URL is empty. A real state with real
     // copy, not an error being swallowed — everything that can actually go
@@ -633,6 +663,34 @@ const resultsPage = z.object({
     }),
   }),
 
+  // Club races where everyone starts together, read from the CRR Handicap
+  // sheet's Race history tab (CLUB_RACES_CSV_URL). {race}, {date} and {count}
+  // are filled in from the sheet.
+  races: z.object({
+    heading: z.string(),
+    body: z.string(),
+    // Shown while CLUB_RACES_CSV_URL is empty.
+    notPublished: z.string(),
+    emptyState: z.string(),
+    // The sheet only knows a race by its distance. A race listed here goes by
+    // its name instead. The date and distance must match the sheet's.
+    names: z
+      .array(z.object({ date: z.coerce.date(), distance: z.string().min(1), name: z.string().min(1) }))
+      .default([]),
+    womensWinnerLabel: z.string(),
+    mensWinnerLabel: z.string(),
+    labels: z.object({ position: z.string(), name: z.string(), time: z.string() }),
+    latestLink: z.string(),
+    earlierHeading: z.string(),
+    // Each race's own page, /results/races/<date>-<distance>/.
+    title: z.string(),
+    strapline: z.string(),
+    description: z.string(),
+    backLabel: z.string(),
+    fullResultHeading: z.string(),
+    shareHeading: z.string(),
+  }),
+
   // No backend yet. Says so in its own words rather than a component printing
   // "coming soon" at it.
   records: z.object({
@@ -725,6 +783,9 @@ const newsPage = z.object({
   handicapTitle: z.string(),
   // A night where nobody eligible finished.
   handicapTitleNoWinner: z.string(),
+  // A club race. {race} is its name.
+  raceLabel: z.string(),
+  raceTitle: z.string(),
   ranLabel: z.string(),
   winnerLabel: z.string(),
   // After this many items the rest are a plain list of titles.
@@ -756,6 +817,71 @@ const ourRacesPage = z.object({
   questionsLabel: z.string(),
 });
 
+// The championship page, /championship: the season's races and rules.
+//
+// The races are not here. They are the race diary entries whose
+// championshipYear matches `season`, so the diary stays the one list. The
+// Yeovilton series is the exception: six evenings that count as one event,
+// which the diary has no shape for, so its dates are here. Points are not
+// here either: the scoring lives in the championship sheet, and this is only
+// the rules in words. {season} and {events} are filled in at build time.
+const championshipPage = z.object({
+  page: z.literal("championship"),
+  season: z.number().int(),
+  hero: z.object({ heading: z.string(), strapline: z.string() }),
+  seo: z.object({ description: z.string() }),
+  overview: z.object({
+    heading: z.string(),
+    body: z.string(),
+    facts: z.array(z.object({ value: z.string(), label: z.string() })),
+    changesHeading: z.string(),
+    // Empty hides the box, for a year when nothing changes.
+    changes: z.array(z.string()).default([]),
+  }),
+  races: z.object({
+    heading: z.string(),
+    intro: z.string(),
+    toBeConfirmed: z.string(),
+    // In the date box, where there is room for three letters.
+    tbcShort: z.string(),
+    parkrunNote: z.string(),
+    entryLabel: z.string(),
+    emptyState: z.string(),
+  }),
+  series: z.object({
+    heading: z.string(),
+    body: z.string(),
+    // Empty hides the series and takes it out of {events}.
+    dates: z.array(z.coerce.date()).default([]),
+  }),
+  rules: z.object({
+    heading: z.string(),
+    sections: z.array(z.object({ heading: z.string(), body: z.string() })),
+  }),
+  bonus: z.object({
+    heading: z.string(),
+    intro: z.string(),
+    labels: z.object({ what: z.string(), points: z.string(), limit: z.string() }),
+    items: z.array(
+      z.object({ what: z.string(), points: z.number(), limit: z.string() }),
+    ),
+    note: z.string(),
+  }),
+  standings: z.object({ heading: z.string(), body: z.string() }),
+});
+
+// Not a page: the settings for automatic Facebook and Instagram posts, in
+// src/content/pages/social.md. Here so the committee can change them in the
+// CMS. Added 19 December 2026; see src/utils/social.ts.
+const socialSettings = z.object({
+  page: z.literal("social"),
+  // Instagram only, on one line, after the caption. Facebook gets none.
+  hashtags: z.string().default(""),
+  // Added where a post is too long for Instagram and has been cut.
+  reportCutLine: z.string().min(1),
+  newsCutLine: z.string().min(1),
+});
+
 // One collection, one file per page, each page its own shape. The `page`
 // field picks the branch — which also means a validation error names the
 // field that's wrong instead of listing every page's fields at once.
@@ -770,6 +896,8 @@ const pages = defineCollection({
     resultsPage,
     newsPage,
     ourRacesPage,
+    championshipPage,
+    socialSettings,
   ]),
 });
 

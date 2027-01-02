@@ -28,8 +28,25 @@ const page = await getEntry('pages', 'calendar');
 if (page?.data.page !== 'calendar') {
 	throw new Error('src/content/pages/calendar.md is missing or is not a calendar page.');
 }
-const { hero, seo, clubNights, socials, races, championshipLabel, entryLabel, raceDiary } =
-	page.data;
+const {
+	hero,
+	seo,
+	clubNights,
+	socials,
+	races,
+	championship,
+	championshipLabel,
+	entryLabel,
+	raceDiary,
+} = page.data;
+
+// The season is set once, on the championship page.
+const championshipPage = await getEntry('pages', 'championship');
+if (championshipPage?.data.page !== 'championship') {
+	throw new Error('src/content/pages/championship.md is missing or is not the championship page.');
+}
+const { season } = championshipPage.data;
+const fillSeason = (text: string) => text.replaceAll('{season}', String(season));
 
 const now = new Date();
 
@@ -91,6 +108,12 @@ const [nights, socialEvents, upcomingRaces] = await Promise.all([
 				entryLabel={entryLabel}
 				class="mt-6"
 			/>
+		</section>
+
+		<section id="championship" class="mt-12 scroll-mt-20">
+			<h2 class="text-3xl font-bold text-primary">{fillSeason(championship.heading)}</h2>
+			<RichText text={fillSeason(championship.body)} class="mt-3 text-base-content/80" />
+			<a href="/championship" class="btn btn-accent mt-4">{championship.linkLabel}</a>
 		</section>
 	</Band>
 
