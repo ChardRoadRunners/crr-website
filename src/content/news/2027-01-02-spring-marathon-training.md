@@ -1,6 +1,6 @@
 ---
 title: Spring marathon training with Chard Road Runners
-posted: 2026-12-18
+posted: 2027-01-02
 author: Coach Phil
 category: Club News
 excerpt: Got a spring marathon booked? Come and share the training load with us. We run Tuesdays and Thursdays, often have a weekly long run, and welcome all paces.
