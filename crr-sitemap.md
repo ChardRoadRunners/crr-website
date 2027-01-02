@@ -133,6 +133,8 @@ which is which.
   HTML. No iframe and no third-party request: the only fetch happens on the
   build machine. IDs are `CALENDAR_IDS` in `src/consts.ts`. A feed that stops
   being public fails the build rather than emptying a page quietly.
+- **Club championship** — straight after the races coming up: two or three
+  sentences on the format and a button to `/championship`.
 - **Race diary** — from the `calendar-events` collection. Twelve months rolling,
   grouped by month, each entry linked to the race reports that mention it.
   Dates worked out from a rule are shown as approximate and never as a specific

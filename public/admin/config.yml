@@ -1234,6 +1234,18 @@ collections:
                 name: emptyState
                 widget: text
 
+          - label: Club championship
+            name: championship
+            widget: object
+            hint: >-
+              A short version of the Championship page, with a button to it.
+              {season} is filled in from that page. If the rules change there,
+              check this still matches.
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Description, name: body, widget: text }
+              - { label: Button wording, name: linkLabel, widget: string }
+
           - label: Championship badge
             name: championshipLabel
             widget: string
