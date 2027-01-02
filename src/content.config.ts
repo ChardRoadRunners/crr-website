@@ -489,6 +489,14 @@ const calendarPage = z.object({
     emptyState: z.string(),
   }),
 
+  // A short version of the championship page, linking to it. {season} is
+  // filled in at build time from that page.
+  championship: z.object({
+    heading: z.string(),
+    body: z.string(),
+    linkLabel: z.string().min(1),
+  }),
+
   // Wording shown on individual events, shared by every page that lists them.
   championshipLabel: z.string().min(1),
   entryLabel: z.string().min(1),
