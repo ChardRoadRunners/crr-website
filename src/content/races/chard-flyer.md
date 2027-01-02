@@ -12,6 +12,21 @@ seriesNote: "First race in the Somerset Series"
 juniorRace: false
 raceDirector: "Phil Goodridge-Reynolds"
 contactEmail: "chardflyer@chardroadrunners.com"
+results:
+  - year: 2027
+    url: "https://chiptimingresults.co.uk/results.aspx?CId=61&RId=7081"
+  - year: 2026
+    url: "https://chiptimingresults.co.uk/results.aspx?CId=61&RId=7032"
+  - year: 2025
+    url: "https://chiptimingresults.co.uk/results.aspx?CId=61&RId=625"
+  - year: 2024
+    url: "https://www.timingmonkey.co.uk/results/ChardFlyer24/index.html"
+  - year: 2023
+    url: "https://www.timingmonkey.co.uk/results/ChardFlyer23/index.html"
+  - year: 2022
+    url: "https://www.timingmonkey.co.uk/results/ChardFlyer22/index.html"
+  - year: 2020
+    url: "https://dbmaxresults.co.uk/results.aspx?CId=16421&RId=8100"
 heroImage: "./images/chard-flyer-hero.jpg"
 heroImageAlt: "Chard Reservoir on a summer day, with reeds and purple wildflowers on the bank, ducks on the shore and woodland beyond"
 order: 1

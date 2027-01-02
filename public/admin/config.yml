@@ -708,13 +708,30 @@ collections:
         widget: string
         required: false
 
-      - label: Results link
-        name: resultsUrl
-        widget: string
+      - label: Results
+        name: results
+        widget: list
         required: false
-        pattern:
-          - "^https?://.+"
-          - "Enter a full web address starting with https://"
+        label_singular: Year
+        summary: "{{fields.year}}"
+        hint: >-
+          One entry per year, linking to that year's results on the timing
+          company's website. Add a new one after each race. The page puts the
+          newest year first, whatever order they are in here.
+        fields:
+          - label: Year
+            name: year
+            widget: number
+            value_type: int
+            min: 1981
+            max: 2100
+            hint: The year the race was run, for example 2027.
+          - label: Link to the results
+            name: url
+            widget: string
+            pattern:
+              - "^https?://.+"
+              - "Enter a full web address starting with https://"
 
       - label: Facebook event link
         name: facebookEventUrl
@@ -2164,9 +2181,10 @@ collections:
             name: entriesNotOpenLabel
             widget: string
 
-          - label: Results link
+          - label: Results label
             name: resultsLabel
             widget: string
+            hint: In front of the list of years, each of which links to that year's results.
 
           - label: Facebook event link
             name: facebookEventLabel

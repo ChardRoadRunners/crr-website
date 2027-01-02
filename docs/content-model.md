@@ -15,7 +15,8 @@ Seven, all in `src/content/`:
 - **`race-reports`** — reports on races members have run. Note the hyphen.
 - **`news`** — club notices, Couch to 5k updates and socials: anything that is
   not a report on a race. Added 28 October 2026. See *news frontmatter* below.
-- **`races`** — the two club-hosted races.
+- **`races`** — the two club-hosted races. `results` is one link per year, out to
+  the timing company that did it: add a line each time the race is run.
 - **`pages`** — copy for one-off pages (`home.md`, `join-us.md`, `pub-runs.md`,
   `calendar.md`, `contact.md`, `results.md`, `news.md`, `our-races.md`,
   `championship.md`), plus
