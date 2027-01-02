@@ -5,7 +5,7 @@ distance: { value: 10, unit: "km" }
 # The Flyer is always New Year's Day. Update the year each autumn.
 startTime: "11:00:00"
 venue: "Chard Cricket Club"
-entriesOpen: true
+entriesOpen: false
 entryUrl: "https://race-nation.co.uk/register/chard-road-runners"
 series: "Somerset Series"
 seriesNote: "First race in the Somerset Series"
