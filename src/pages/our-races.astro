@@ -56,6 +56,7 @@ const startLabel = (time?: string) => (time && /^\d{2}:\d{2}/.test(time) ? time.
 			const { data } = race;
 			const note = data.seriesNote || data.juniorRaceNote;
 			const start = startLabel(data.startTime);
+			const results = [...data.results].sort((a, b) => b.year - a.year);
 			return (
 				<>
 					{index > 0 && <ContourDivider />}
@@ -105,17 +106,39 @@ const startLabel = (time?: string) => (time && /^\d{2}:\d{2}/.test(time) ? time.
 									) : (
 										<span class="badge badge-outline">{words.entriesNotOpenLabel}</span>
 									)}
-									{data.resultsUrl && (
-										<a href={data.resultsUrl} class="link link-primary text-sm">
-											{words.resultsLabel}
-										</a>
-									)}
 									{data.facebookEventUrl && (
 										<a href={data.facebookEventUrl} class="link link-primary text-sm">
 											{words.facebookEventLabel}
 										</a>
 									)}
 								</div>
+								{/*
+								  One link per year, newest first, to whichever timing company has
+								  that year. The heading is tied to the list with aria-labelledby,
+								  and each link carries the race name, because "2023" on its own
+								  says nothing in a screen reader's list of links. min-h-11 is the
+								  44px a thumb needs.
+								*/}
+								{results.length > 0 && (
+									<div class="mt-4 border-t border-base-300 pt-3 text-sm">
+										<p id={`${data.slug}-results`} class="text-base-content/70">
+											{words.resultsLabel}
+										</p>
+										<ul aria-labelledby={`${data.slug}-results`} class="flex flex-wrap gap-x-4">
+											{results.map(({ year, url }) => (
+												<li>
+													<a
+														href={url}
+														class="link link-primary inline-flex min-h-11 min-w-11 items-center"
+													>
+														<span class="sr-only">{data.title} </span>
+														{year}
+													</a>
+												</li>
+											))}
+										</ul>
+									</div>
+								)}
 								{/*
 								  Below the buttons rather than beside them: it is what you want
 								  when the entry link has not answered your question, so it reads

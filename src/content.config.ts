@@ -174,7 +174,18 @@ const races = defineCollection({
       contactEmail: z.string().email().optional(),
 
       timing: z.string().optional(),
-      resultsUrl: z.string().url().optional(),
+      // Where each year's results are, on whichever timing company's site did
+      // that year. One line per running; the page puts the newest first. A
+      // year nobody can find results for is left out, not listed without a
+      // link.
+      results: z
+        .array(
+          z.object({
+            year: z.number().int().min(1981).max(2100),
+            url: z.string().url(),
+          })
+        )
+        .default([]),
       facebookEventUrl: z.string().url().optional(),
 
       heroImage: image().optional(),
@@ -811,6 +822,7 @@ const ourRacesPage = z.object({
   raceDirectorLabel: z.string(),
   enterLabel: z.string(),
   entriesNotOpenLabel: z.string(),
+  // In front of a race's list of years, each one a link to that year's results.
   resultsLabel: z.string(),
   facebookEventLabel: z.string(),
   // Above each race's email address.

@@ -10,7 +10,7 @@ startsLabel: Starts {time}
 raceDirectorLabel: 'Race director: {name}'
 enterLabel: Enter now
 entriesNotOpenLabel: Entries not yet open
-resultsLabel: Results
+resultsLabel: Past results
 facebookEventLabel: Facebook event
 questionsLabel: Questions about this race?
 ---
